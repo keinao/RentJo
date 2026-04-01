@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RentJo 2.0 — Ekosistem Sewa Kampus</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Bricolage+Grotesque:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============================================
+   DESIGN TOKENS
+   ============================================ */
+:root {
+  --teal: #12BFB0; --teal-d: #0BA898; --teal-dd: #097B70;
+  --teal-l: #CCFAF5; --teal-xl: #EDFDF9;
+  --navy: #0D2137; --navy-l: #183352; --navy-xl: #0A1929;
+  --bg: #F4F7FA; --surface: #FFFFFF;
+  --surf2: #EEF3F8; --surf3: #E4EBF3;
+  --border: #DDE5EF;
+  --text: #0D2137; --text2: #4E6175; --text3: #8FA3B5;
+  --success: #16A34A; --warn: #D97706; --danger: #DC2626;
+  --r: 12px; --r-sm: 8px; --r-lg: 18px; --r-xl: 24px;
+  --sh: 0 2px 12px rgba(13,33,55,.07);
+  --sh-lg: 0 8px 40px rgba(13,33,55,.12);
+  --sh-xl: 0 20px 60px rgba(13,33,55,.16);
+}
+
+/* ============================================
+   RESET & BASE
+   ============================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+a { text-decoration: none; color: inherit; }
+button { font-family: inherit; cursor: pointer; }
+h1, h2, h3, h4 { font-family: 'Bricolage Grotesque', sans-serif; line-height: 1.15; }
+h1 { font-size: clamp(28px,5vw,52px); font-weight: 800; }
+h2 { font-size: clamp(22px,3.5vw,38px); font-weight: 700; }
+h3 { font-size: clamp(17px,2.2vw,22px); font-weight: 700; }
+h4 { font-size: 16px; font-weight: 700; }
+
+/* ============================================
+   LAYOUT UTILITIES
+   ============================================ */
+.container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+.section { padding: 72px 0; }
+.section-alt { background: var(--surface); }
+.hidden { display: none !important; }
+.page { display: none; }
+.page.active { display: block; }
+.pt-nav { padding-top: 70px; }
+
+/* ============================================
+   NAVBAR
+   ============================================ */
+#navbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 900;
+  background: rgba(255,255,255,.96); backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  height: 70px; display: flex; align-items: center;
+}
+.nav-inner {
+  width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 24px;
+  display: flex; align-items: center; gap: 12px;
+}
+.nav-logo {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 22px; font-weight: 800; color: var(--teal); cursor: pointer; flex-shrink: 0;
+}
+.nav-menu { display: flex; gap: 4px; margin-left: 20px; }
+.nav-item {
+  padding: 8px 15px; border-radius: 50px; font-size: 14px; font-weight: 600;
+  color: var(--text2); background: none; border: none; cursor: pointer; transition: all .18s;
+}
+.nav-item:hover, .nav-item.active { color: var(--teal); background: var(--teal-xl); }
+.nav-spacer { flex: 1; }
+.nav-actions { display: flex; align-items: center; gap: 10px; }
+.hamburger {
+  display: none; width: 40px; height: 40px; border-radius: var(--r-sm);
+  background: var(--surf2); border: none; flex-direction: column;
+  align-items: center; justify-content: center; gap: 5px; cursor: pointer; transition: all .18s;
+}
+.hamburger:hover { background: var(--teal-l); }
+.hamburger span { width: 20px; height: 2px; background: var(--text); border-radius: 2px; transition: all .3s; display: block; }
+.hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px,5px); }
+.hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+.hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px,-5px); }
+
+#mobile-menu {
+  display: none; position: fixed; top: 70px; left: 0; right: 0; bottom: 0; z-index: 850;
+  background: white; overflow-y: auto;
+  transform: translateX(-100%); transition: transform .32s cubic-bezier(.32,.72,0,1);
+}
+#mobile-menu.open { transform: translateX(0); }
+.mob-inner { padding: 20px; }
+.mob-item {
+  display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+  border-radius: var(--r); font-size: 15px; font-weight: 600; color: var(--text2);
+  cursor: pointer; transition: all .18s; border: none; background: none;
+  width: 100%; text-align: left; margin-bottom: 4px;
+}
+.mob-item:hover, .mob-item.active { background: var(--teal-xl); color: var(--teal-dd); }
+.mob-div { height: 1px; background: var(--border); margin: 12px 0; }
+.mob-acts { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+
+/* ============================================
+   BUTTONS
+   ============================================ */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 11px 22px; border-radius: 50px; font-size: 14px; font-weight: 700;
+  border: none; cursor: pointer; transition: all .2s; white-space: nowrap; font-family: inherit;
+}
+.btn-primary { background: var(--teal); color: white; }
+.btn-primary:hover { background: var(--teal-d); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(18,191,176,.36); }
+.btn-navy { background: var(--navy); color: white; }
+.btn-navy:hover { background: var(--navy-l); transform: translateY(-1px); }
+.btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text2); }
+.btn-outline:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-xl); }
+.btn-ghost { background: transparent; color: var(--text2); border: none; }
+.btn-ghost:hover { background: var(--surf2); color: var(--text); }
+.btn-white-ol { background: transparent; border: 1.5px solid rgba(255,255,255,.4); color: white; }
+.btn-white-ol:hover { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.7); }
+.btn-danger { background: #FEF2F2; color: var(--danger); border: 1.5px solid #FECACA; }
+.btn-success { background: #F0FDF4; color: var(--success); border: 1.5px solid #BBF7D0; }
+.btn-sm { padding: 7px 16px; font-size: 13px; }
+.btn-lg { padding: 14px 28px; font-size: 16px; }
+.btn-xl { padding: 16px 34px; font-size: 17px; }
+.btn-full { width: 100%; justify-content: center; }
+
+/* ============================================
+   BADGES & PILLS
+   ============================================ */
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 50px; font-size: 11px; font-weight: 700; }
+.bt { background: var(--teal-l); color: var(--teal-dd); }
+.bn { background: #DDE5EF; color: var(--navy); }
+.bs { background: #D1FAE5; color: #065F46; }
+.bw { background: #FEF3C7; color: #92400E; }
+.bd { background: #FEE2E2; color: #991B1B; }
+.bp { background: #EDE9FE; color: #5B21B6; }
+.tag-pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 16px;
+  border-radius: 50px; font-size: 13px; font-weight: 600; cursor: pointer;
+  border: 1.5px solid var(--border); background: var(--surface); color: var(--text2);
+  transition: all .18s; white-space: nowrap;
+}
+.tag-pill:hover, .tag-pill.active { background: var(--teal); border-color: var(--teal); color: white; }
+
+/* ============================================
+   FORMS
+   ============================================ */
+.form-group { display: flex; flex-direction: column; gap: 7px; }
+.form-label { font-size: 13px; font-weight: 700; color: var(--text2); }
+.form-input {
+  padding: 13px 16px; border-radius: var(--r); border: 1.5px solid var(--border);
+  font-size: 15px; font-family: inherit; color: var(--text);
+  background: var(--surface); outline: none; transition: all .2s; width: 100%;
+}
+.form-input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(18,191,176,.12); }
+.form-input::placeholder { color: var(--text3); }
+.fii { position: relative; }
+.fii .form-input { padding-left: 44px; }
+.fii-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 17px; color: var(--text3); pointer-events: none; }
+.pass-wrap { position: relative; }
+.pass-wrap .form-input { padding-right: 46px; }
+.pass-toggle { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 16px; cursor: pointer; color: var(--text3); border: none; background: none; padding: 0; }
+.form-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.or-div { display: flex; align-items: center; gap: 14px; margin: 6px 0; }
+.or-div::before, .or-div::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.or-div span { font-size: 13px; color: var(--text3); font-weight: 600; }
+
+/* ============================================
+   CARDS
+   ============================================ */
+.card { background: var(--surface); border-radius: var(--r-lg); border: 1px solid var(--border); overflow: hidden; transition: all .22s; }
+.card:hover { box-shadow: var(--sh-lg); border-color: rgba(18,191,176,.35); transform: translateY(-3px); }
+.card-body { padding: 20px; }
+
+.prod-card { background: var(--surface); border-radius: var(--r-lg); border: 1px solid var(--border); overflow: hidden; cursor: pointer; transition: all .22s; }
+.prod-card:hover { box-shadow: var(--sh-lg); border-color: rgba(18,191,176,.4); transform: translateY(-4px); }
+.prod-img { height: 160px; display: flex; align-items: center; justify-content: center; font-size: 52px; position: relative; }
+.prod-badge { position: absolute; top: 10px; left: 10px; }
+.prod-body { padding: 16px; }
+.prod-title { font-size: 15px; font-weight: 700; line-height: 1.35; margin-bottom: 5px; }
+.prod-meta { font-size: 12px; color: var(--text3); margin-bottom: 10px; }
+.prod-foot { display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 1px solid var(--border); }
+.prod-price { font-family: 'Bricolage Grotesque', sans-serif; font-size: 17px; font-weight: 700; color: var(--teal); }
+
+.lcard { background: var(--surface); border-radius: var(--r-lg); border: 1px solid var(--border); display: flex; overflow: hidden; cursor: pointer; transition: all .2s; }
+.lcard:hover { box-shadow: var(--sh-lg); border-color: rgba(18,191,176,.4); }
+.lcard-img { width: 120px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 44px; background: var(--surf2); }
+.lcard-body { padding: 16px; flex: 1; display: flex; flex-direction: column; gap: 5px; }
+.lcard-title { font-size: 15px; font-weight: 700; }
+.lcard-meta { font-size: 12px; color: var(--text3); }
+.lcard-foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border); }
+
+/* ============================================
+   SECTION HEADER
+   ============================================ */
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--teal); margin-bottom: 12px; }
+.eyebrow::before { content: ''; width: 18px; height: 2px; background: var(--teal); border-radius: 2px; }
+.s-lead { color: var(--text2); font-size: 16px; line-height: 1.75; max-width: 520px; margin-top: 10px; }
+
+/* ============================================
+   HERO
+   ============================================ */
+.hero {
+  background: linear-gradient(155deg, var(--navy-xl) 0%, var(--navy) 45%, #0C3050 75%, #0A3D52 100%);
+  padding: 140px 0 90px; position: relative; overflow: hidden;
+  min-height: 90vh; display: flex; align-items: center;
+}
+.hero-orb1 { position: absolute; top: -120px; right: -80px; width: 600px; height: 600px; border-radius: 50%; background: radial-gradient(circle,rgba(18,191,176,.15) 0%,transparent 68%); pointer-events: none; }
+.hero-orb2 { position: absolute; bottom: -80px; left: -60px; width: 400px; height: 400px; border-radius: 50%; background: radial-gradient(circle,rgba(18,191,176,.09) 0%,transparent 70%); pointer-events: none; }
+.hero-grid-bg { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px); background-size: 60px 60px; pointer-events: none; }
+.hero-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: center; position: relative; z-index: 2; }
+.hero-eyebrow { display: inline-flex; align-items: center; gap: 8px; background: rgba(18,191,176,.15); border: 1px solid rgba(18,191,176,.3); color: var(--teal); padding: 6px 14px; border-radius: 50px; font-size: 12px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; margin-bottom: 22px; }
+.hero-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.6;transform:scale(1.4)} }
+.hero h1 { color: white; margin-bottom: 22px; }
+.hero h1 em { font-style: normal; color: var(--teal); }
+.hero-desc { font-size: 17px; color: rgba(255,255,255,.68); line-height: 1.78; margin-bottom: 36px; }
+.hero-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 48px; }
+.hero-stats { display: flex; gap: 36px; padding-top: 36px; border-top: 1px solid rgba(255,255,255,.1); flex-wrap: wrap; }
+.hero-sv { font-family: 'Bricolage Grotesque', sans-serif; font-size: 26px; font-weight: 800; color: white; }
+.hero-sl { font-size: 13px; color: rgba(255,255,255,.5); margin-top: 2px; font-weight: 500; }
+
+.hero-visual { position: relative; display: flex; justify-content: center; align-items: center; }
+.hero-card { background: white; border-radius: 22px; padding: 20px; width: 290px; box-shadow: 0 30px 80px rgba(0,0,0,.35); position: relative; z-index: 3; }
+.hcard-hdr { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.hcard-hdr h5 { font-size: 14px; font-weight: 800; }
+.hcard-hdr p { font-size: 12px; color: var(--text2); margin-top: 1px; }
+.hc-item { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: var(--r); border: 1px solid var(--border); margin-bottom: 7px; cursor: pointer; transition: all .18s; }
+.hc-item:hover { border-color: var(--teal); background: var(--teal-xl); }
+.hc-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.hc-name { font-size: 13px; font-weight: 700; }
+.hc-price { font-size: 12px; font-weight: 800; color: var(--teal); margin-top: 2px; }
+.hc-loc { font-size: 11px; color: var(--text3); }
+.float-card { position: absolute; background: white; border-radius: 14px; padding: 12px 16px; box-shadow: 0 12px 40px rgba(0,0,0,.2); z-index: 4; animation: floatY 3.5s ease-in-out infinite; }
+.float-card:nth-child(3) { animation-delay: 1.8s; }
+@keyframes floatY { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+.fc-lbl { font-size: 11px; color: var(--text3); font-weight: 600; }
+.fc-val { font-size: 15px; font-weight: 800; color: var(--text); margin-top: 2px; }
+.fc-sub { font-size: 12px; color: var(--text2); }
+.float-card.left { left: -25px; top: 28%; }
+.float-card.right { right: -25px; bottom: 28%; }
+.hero-glow { position: absolute; width: 360px; height: 360px; border-radius: 50%; background: radial-gradient(circle,rgba(18,191,176,.22) 0%,transparent 65%); z-index: 1; }
+
+/* ============================================
+   TRUST BAR
+   ============================================ */
+.trust-bar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 18px 0; }
+.trust-inner { display: flex; align-items: center; justify-content: center; gap: 40px; flex-wrap: wrap; }
+.trust-item { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; color: var(--text2); }
+.trust-ic { width: 32px; height: 32px; border-radius: var(--r-sm); background: var(--teal-l); display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+
+/* ============================================
+   CATEGORY GRID
+   ============================================ */
+.cat-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(145px,1fr)); gap: 14px; margin-top: 36px; }
+.cat-card { background: var(--surface); border-radius: var(--r-lg); border: 1.5px solid var(--border); padding: 24px 16px 18px; text-align: center; cursor: pointer; transition: all .22s; }
+.cat-card:hover { border-color: var(--teal); transform: translateY(-4px); box-shadow: var(--sh-lg); }
+.cat-card:hover .cat-ib { background: var(--teal); }
+.cat-ib { width: 56px; height: 56px; border-radius: 14px; background: var(--surf2); display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-size: 26px; transition: all .22s; }
+.cat-card h4 { font-size: 13px; margin-bottom: 4px; }
+.cat-card p { font-size: 11px; color: var(--text2); line-height: 1.5; }
+.cat-count { display: inline-block; margin-top: 8px; font-size: 11px; font-weight: 800; color: var(--teal); background: var(--teal-l); padding: 3px 9px; border-radius: 50px; }
+
+/* ============================================
+   PRODUCT GRID
+   ============================================ */
+.prod-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(240px,1fr)); gap: 18px; margin-top: 32px; }
+.tags-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; margin-top: 22px; }
+.tags-scroll::-webkit-scrollbar { display: none; }
+
+/* ============================================
+   AUTH PAGES
+   ============================================ */
+.auth-page { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
+.auth-left { background: linear-gradient(155deg,var(--navy-xl) 0%,var(--navy) 50%,#0C3454 100%); padding: 56px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; }
+.auth-bg1 { position: absolute; top: -80px; right: -80px; width: 380px; height: 380px; border-radius: 50%; background: radial-gradient(circle,rgba(18,191,176,.16) 0%,transparent 68%); }
+.auth-bg2 { position: absolute; bottom: -60px; left: -60px; width: 280px; height: 280px; border-radius: 50%; background: radial-gradient(circle,rgba(18,191,176,.1) 0%,transparent 70%); }
+.auth-left-content { position: relative; z-index: 2; }
+.auth-logo { font-family: 'Bricolage Grotesque', sans-serif; font-size: 26px; font-weight: 800; color: var(--teal); margin-bottom: 44px; }
+.auth-left h2 { color: white; font-size: clamp(22px,3vw,34px); margin-bottom: 14px; }
+.auth-left p { color: rgba(255,255,255,.6); font-size: 16px; line-height: 1.75; }
+.auth-feats { list-style: none; display: flex; flex-direction: column; gap: 14px; margin-top: 36px; }
+.auth-feats li { display: flex; align-items: center; gap: 12px; font-size: 14px; color: rgba(255,255,255,.78); font-weight: 500; }
+.auth-fic { width: 30px; height: 30px; border-radius: 8px; background: rgba(18,191,176,.2); display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+.auth-testi { position: relative; z-index: 2; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); border-radius: var(--r-lg); padding: 18px 20px; }
+.auth-testi blockquote { font-size: 14px; color: rgba(255,255,255,.7); line-height: 1.7; font-style: italic; margin-bottom: 12px; }
+.auth-testi .tf { display: flex; align-items: center; gap: 10px; }
+.auth-testi .tn { font-size: 13px; font-weight: 700; color: white; }
+.auth-testi .tr { font-size: 12px; color: rgba(255,255,255,.5); }
+.auth-right { background: var(--bg); display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 56px 44px; }
+.auth-wrap { width: 100%; max-width: 400px; }
+.auth-hdr { text-align: center; margin-bottom: 32px; }
+.auth-hdr h2 { margin-bottom: 8px; }
+.auth-hdr p { font-size: 14px; color: var(--text2); }
+.auth-form { display: flex; flex-direction: column; gap: 15px; }
+.auth-bottom { text-align: center; margin-top: 22px; font-size: 14px; color: var(--text2); }
+.auth-bottom a { color: var(--teal); font-weight: 700; cursor: pointer; }
+.auth-bottom a:hover { text-decoration: underline; }
+
+/* ============================================
+   PAGE HERO BANNER
+   ============================================ */
+.page-hero { background: linear-gradient(135deg,var(--navy) 0%,var(--navy-l) 100%); padding: 52px 0 44px; }
+.page-hero h1 { color: white; font-size: clamp(24px,4vw,38px); margin-bottom: 12px; }
+.page-hero p { color: rgba(255,255,255,.65); font-size: 16px; line-height: 1.7; max-width: 560px; }
+.breadcrumb { font-size: 13px; color: rgba(255,255,255,.45); margin-bottom: 14px; }
+.breadcrumb a { color: var(--teal); font-weight: 600; cursor: pointer; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+/* ============================================
+   SEARCH BAR
+   ============================================ */
+.sbar { background: white; border-radius: var(--r-xl); padding: 10px 16px; display: flex; align-items: center; gap: 14px; box-shadow: var(--sh-xl); margin-top: 28px; border: 1.5px solid var(--border); }
+.sbar-iw { display: flex; align-items: center; gap: 10px; flex: 1; }
+.sbar-ic { font-size: 18px; color: var(--text3); flex-shrink: 0; }
+.sbar-iw input { border: none; outline: none; font-family: inherit; font-size: 15px; color: var(--text); background: transparent; width: 100%; }
+.sbar-iw input::placeholder { color: var(--text3); }
+.sbar-div { width: 1px; height: 28px; background: var(--border); flex-shrink: 0; }
+.sbar-f { font-size: 14px; font-weight: 600; color: var(--text2); white-space: nowrap; cursor: pointer; }
+.sbar-f:hover { color: var(--teal); }
+
+/* ============================================
+   LAYANAN PAGE LAYOUT
+   ============================================ */
+.lay-layout { display: grid; grid-template-columns: 240px 1fr; gap: 28px; padding: 36px 0 72px; }
+.fsidebar { display: flex; flex-direction: column; gap: 16px; }
+.fcard { background: var(--surface); border-radius: var(--r-lg); border: 1px solid var(--border); overflow: hidden; }
+.fcard-head { padding: 14px 16px; font-size: 13px; font-weight: 800; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.fcard-head .reset { font-size: 12px; color: var(--teal); cursor: pointer; font-weight: 600; }
+.fcard-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.fopt { display: flex; align-items: center; gap: 9px; cursor: pointer; }
+.fchk { width: 16px; height: 16px; accent-color: var(--teal); cursor: pointer; flex-shrink: 0; }
+.flbl { font-size: 14px; font-weight: 500; flex: 1; }
+.fct { font-size: 12px; color: var(--text3); font-weight: 600; }
+.fsel { width: 100%; padding: 10px 12px; border-radius: var(--r-sm); border: 1.5px solid var(--border); font-family: inherit; font-size: 14px; color: var(--text); background: var(--surface); outline: none; cursor: pointer; }
+.fsel:focus { border-color: var(--teal); }
+.prow { display: flex; gap: 8px; }
+.prow input { flex: 1; padding: 9px 12px; border-radius: var(--r-sm); border: 1.5px solid var(--border); font-family: inherit; font-size: 14px; outline: none; }
+.prow input:focus { border-color: var(--teal); }
+.res-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+.res-ct { font-size: 14px; color: var(--text2); font-weight: 500; }
+.res-grid { display: flex; flex-direction: column; gap: 14px; }
+.pgn { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 32px; }
+.pg-btn { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--surface); font-size: 14px; font-weight: 700; color: var(--text2); cursor: pointer; transition: all .18s; }
+.pg-btn:hover, .pg-btn.active { background: var(--teal); border-color: var(--teal); color: white; }
+
+/* ============================================
+   DETAIL PAGE
+   ============================================ */
+.det-layout { display: grid; grid-template-columns: 1fr 380px; gap: 32px; padding: 32px 0 80px; }
+.det-img { height: 340px; background: var(--surf2); border-radius: var(--r-xl); display: flex; align-items: center; justify-content: center; font-size: 100px; border: 1px solid var(--border); }
+.det-thumbs { display: flex; gap: 10px; margin-top: 12px; }
+.thumb { width: 64px; height: 64px; border-radius: var(--r); background: var(--surf2); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 26px; cursor: pointer; transition: all .18s; }
+.thumb:hover, .thumb.active { border-color: var(--teal); background: var(--teal-xl); }
+.det-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 22px; margin-top: 28px; }
+.dtab { padding: 10px 20px; border: none; background: transparent; font-family: inherit; font-size: 14px; font-weight: 600; color: var(--text2); cursor: pointer; border-bottom: 2.5px solid transparent; margin-bottom: -1px; transition: all .18s; }
+.dtab:hover, .dtab.active { color: var(--teal); border-bottom-color: var(--teal); }
+.det-sidebar { position: sticky; top: 90px; }
+.ds-card { background: var(--surface); border-radius: var(--r-xl); border: 1px solid var(--border); padding: 24px; box-shadow: var(--sh-lg); }
+.ds-price { font-family: 'Bricolage Grotesque', sans-serif; font-size: 28px; font-weight: 800; color: var(--teal); }
+.ds-unit { font-size: 13px; color: var(--text3); margin-bottom: 16px; }
+.ds-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; padding: 6px 0; }
+.ds-row .lbl { color: var(--text2); }
+.prov-box { display: flex; align-items: center; gap: 12px; background: var(--surf2); border-radius: var(--r); padding: 14px; margin-top: 18px; }
+.info-note { background: var(--teal-xl); border: 1px solid var(--teal-l); border-radius: var(--r); padding: 12px 14px; font-size: 13px; color: var(--teal-dd); line-height: 1.6; margin-top: 14px; }
+
+/* ============================================
+   AVATAR
+   ============================================ */
+.av { border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; color: white; flex-shrink: 0; }
+.av-t { background: linear-gradient(135deg,var(--teal),var(--teal-d)); }
+.av-n { background: linear-gradient(135deg,var(--navy),var(--navy-l)); }
+.av-p { background: linear-gradient(135deg,#7C3AED,#9F67FA); }
+.av-pk { background: linear-gradient(135deg,#EC4899,#F97316); }
+
+/* ============================================
+   BOOKING PAGE
+   ============================================ */
+.bk-layout { display: grid; grid-template-columns: 1fr 340px; gap: 32px; padding: 32px 0 80px; }
+.bk-card { background: var(--surface); border-radius: var(--r-lg); border: 1px solid var(--border); padding: 22px; margin-bottom: 18px; }
+.bk-card h4 { margin-bottom: 16px; }
+.cal-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.cal-nav { width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--surface); font-size: 16px; cursor: pointer; transition: all .18s; }
+.cal-nav:hover { border-color: var(--teal); color: var(--teal); }
+.cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; }
+.cal-dh { text-align: center; font-size: 11px; font-weight: 800; color: var(--text3); padding: 6px 0; }
+.cal-d { text-align: center; font-size: 13px; font-weight: 600; padding: 8px 4px; border-radius: var(--r-sm); cursor: pointer; transition: all .18s; }
+.cal-d:hover { background: var(--teal-xl); color: var(--teal); }
+.cal-d.dis { color: var(--text3); opacity: .5; pointer-events: none; }
+.cal-d.sel { background: var(--teal); color: white; }
+.cal-d.inr { background: var(--teal-l); color: var(--teal-dd); }
+.dur-opts { display: flex; gap: 10px; flex-wrap: wrap; }
+.dur-opt { padding: 9px 18px; border-radius: 50px; border: 1.5px solid var(--border); font-size: 14px; font-weight: 600; color: var(--text2); cursor: pointer; transition: all .18s; }
+.dur-opt:hover, .dur-opt.active { background: var(--teal); border-color: var(--teal); color: white; }
+.bk-summary { background: var(--surface); border-radius: var(--r-xl); border: 1px solid var(--border); padding: 22px; position: sticky; top: 90px; }
+.bk-sum-row { display: flex; justify-content: space-between; font-size: 14px; padding: 7px 0; }
+.bk-sum-row .lbl { color: var(--text2); }
+.bk-tot { display: flex; justify-content: space-between; font-size: 16px; font-weight: 800; padding: 14px 0 0; border-top: 1px solid var(--border); margin-top: 8px; }
+
+/* ============================================
+   DASHBOARD
+   ============================================ */
+.dash-layout { display: grid; grid-template-columns: 240px 1fr; gap: 28px; padding: 36px 0 80px; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 14px; margin-bottom: 22px; }
+.stat-box { padding: 20px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--border); }
+.stat-box.feat { background: var(--navy); color: white; }
+.stat-box.feat .sl { color: rgba(255,255,255,.6); }
+.sv { font-family: 'Bricolage Grotesque', sans-serif; font-size: 24px; font-weight: 800; margin-top: 4px; }
+.sl { font-size: 11px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: var(--text3); }
+.dash-card { background: var(--surface); border-radius: var(--r-lg); border: 1px solid var(--border); overflow: hidden; margin-bottom: 18px; }
+.dash-sec { padding: 18px 20px; border-bottom: 1px solid var(--border); font-size: 14px; font-weight: 800; display: flex; align-items: center; }
+.dsb-card { background: var(--surface); border-radius: var(--r-lg); border: 1px solid var(--border); padding: 12px; position: sticky; top: 90px; }
+.dsb-mi { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--r-sm); width: 100%; border: none; background: none; font-family: inherit; font-size: 14px; font-weight: 600; color: var(--text2); cursor: pointer; transition: all .18s; text-align: left; }
+.dsb-mi:hover, .dsb-mi.active { background: var(--teal-xl); color: var(--teal-dd); }
+.dsb-icon { font-size: 16px; }
+.dsb-div { height: 1px; background: var(--border); margin: 8px 0; }
+.item-row { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+.item-row:last-child { border-bottom: none; }
+.item-img { width: 48px; height: 48px; border-radius: var(--r); background: var(--surf2); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+.item-name { font-size: 14px; font-weight: 700; }
+.item-price { font-size: 13px; color: var(--teal); font-weight: 700; margin-top: 2px; }
+.item-meta { font-size: 12px; color: var(--text3); margin-top: 2px; }
+.item-acts { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.order-table { width: 100%; border-collapse: collapse; }
+.order-table th { text-align: left; padding: 10px 14px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; color: var(--text3); background: var(--surf2); }
+.order-table td { padding: 12px 14px; font-size: 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.order-table tr:last-child td { border-bottom: none; }
+.table-wrap { overflow-x: auto; }
+
+/* ============================================
+   HISTORY / PESANAN PAGE
+   ============================================ */
+.history-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+.htab { padding: 12px 20px; border: none; background: transparent; font-family: inherit; font-size: 14px; font-weight: 600; color: var(--text2); cursor: pointer; border-bottom: 2.5px solid transparent; margin-bottom: -1px; transition: all .18s; }
+.htab:hover, .htab.active { color: var(--teal); border-bottom-color: var(--teal); }
+.history-card { background: var(--surface); border-radius: var(--r-lg); border: 1px solid var(--border); padding: 18px 20px; margin-bottom: 14px; display: flex; align-items: center; gap: 18px; transition: all .2s; }
+.history-card:hover { box-shadow: var(--sh); }
+.history-icon { width: 56px; height: 56px; border-radius: var(--r); display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0; }
+.history-info { flex: 1; }
+.history-name { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.history-sub { font-size: 13px; color: var(--text3); margin-bottom: 6px; }
+.history-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; flex-wrap: wrap; }
+
+/* ============================================
+   PROFILE PAGE
+   ============================================ */
+.prof-banner { height: 180px; background: linear-gradient(135deg,var(--navy-xl) 0%,var(--navy) 50%,#0C3454 100%); position: relative; overflow: hidden; }
+.prof-banner::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px); background-size: 40px 40px; }
+.prof-card { display: flex; align-items: flex-end; gap: 24px; padding: 0 0 24px; margin-top: -48px; flex-wrap: wrap; }
+.prof-av { width: 90px; height: 90px; border-radius: 50%; background: linear-gradient(135deg,var(--teal),var(--teal-d)); display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 800; color: white; flex-shrink: 0; border: 4px solid white; box-shadow: var(--sh-lg); }
+.prof-name { font-size: 22px; font-weight: 800; }
+.prof-sub { font-size: 13px; color: var(--text2); margin-top: 4px; }
+.prof-stats { display: flex; gap: 28px; margin-top: 12px; flex-wrap: wrap; }
+.psi-v { font-size: 20px; font-weight: 800; color: var(--text); }
+.psi-l { font-size: 12px; color: var(--text2); font-weight: 600; }
+.prof-layout { display: grid; grid-template-columns: 220px 1fr; gap: 28px; padding-bottom: 80px; }
+
+/* ============================================
+   MODAL OVERLAY
+   ============================================ */
+.modal-overlay { position: fixed; inset: 0; background: rgba(13,33,55,.6); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity .25s; }
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal { background: var(--surface); border-radius: var(--r-xl); padding: 32px; max-width: 480px; width: 100%; box-shadow: var(--sh-xl); transform: translateY(20px); transition: transform .25s; }
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal-icon { width: 64px; height: 64px; border-radius: 50%; background: var(--teal-xl); display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 20px; }
+.modal h3 { text-align: center; margin-bottom: 10px; }
+.modal p { text-align: center; color: var(--text2); font-size: 14px; line-height: 1.7; margin-bottom: 24px; }
+.modal-actions { display: flex; gap: 10px; }
+
+/* ============================================
+   TAMBAH BARANG FORM
+   ============================================ */
+.add-modal { max-width: 560px; }
+.add-modal .modal-icon { background: var(--teal-xl); }
+.cat-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.cat-pill-opt { padding: 7px 16px; border-radius: 50px; border: 1.5px solid var(--border); font-size: 13px; font-weight: 600; color: var(--text2); cursor: pointer; transition: all .18s; }
+.cat-pill-opt:hover, .cat-pill-opt.active { background: var(--teal); border-color: var(--teal); color: white; }
+
+/* ============================================
+   TOAST
+   ============================================ */
+#toast {
+  position: fixed; bottom: 32px; left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--navy); color: white; padding: 13px 24px;
+  border-radius: 50px; font-size: 14px; font-weight: 700; z-index: 9999;
+  opacity: 0; pointer-events: none; transition: all .3s;
+  white-space: nowrap; max-width: 90vw; box-shadow: var(--sh-xl);
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ============================================
+   REVEAL ANIMATION
+   ============================================ */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity .55s ease, transform .55s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ============================================
+   HOME — AFTER LOGIN SECTION
+   ============================================ */
+.home-search-section { background: linear-gradient(135deg,var(--navy-xl) 0%,var(--navy) 100%); padding: 48px 0 36px; }
+.search-hero-title { color: white; font-size: clamp(22px,3.5vw,34px); margin-bottom: 8px; }
+.search-hero-sub { color: rgba(255,255,255,.65); font-size: 15px; margin-bottom: 24px; }
+.home-cats { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; margin: 24px 0 0; }
+.home-cats::-webkit-scrollbar { display: none; }
+.home-cat-chip { display: flex; align-items: center; gap: 8px; padding: 8px 18px; border-radius: 50px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); color: white; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: all .18s; }
+.home-cat-chip:hover, .home-cat-chip.active { background: var(--teal); border-color: var(--teal); }
+
+/* ============================================
+   FOOTER
+   ============================================ */
+.footer { background: var(--navy-xl); color: rgba(255,255,255,.6); padding: 48px 0 28px; }
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 40px; }
+.footer-brand h3 { color: var(--teal); font-size: 22px; margin-bottom: 12px; }
+.footer-brand p { font-size: 14px; line-height: 1.8; max-width: 260px; }
+.footer-col h5 { color: white; font-size: 13px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; margin-bottom: 16px; }
+.footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.footer-col ul li { font-size: 14px; cursor: pointer; transition: color .18s; }
+.footer-col ul li:hover { color: var(--teal); }
+.footer-bottom { border-top: 1px solid rgba(255,255,255,.08); padding-top: 24px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; flex-wrap: wrap; gap: 12px; }
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media(max-width: 1024px) {
+  .det-layout { grid-template-columns: 1fr; }
+  .det-sidebar { position: static; }
+  .bk-layout { grid-template-columns: 1fr; }
+  .dash-layout { grid-template-columns: 1fr; }
+  .dsb-card { display: none; }
+  .stat-grid { grid-template-columns: repeat(2,1fr); }
+  .lay-layout { grid-template-columns: 1fr; }
+  .fsidebar { display: none; }
+  .auth-page { grid-template-columns: 1fr; }
+  .auth-left { display: none; }
+  .auth-right { padding: 40px 24px; min-height: 100vh; }
+  .prof-layout { grid-template-columns: 1fr; }
+  .prof-layout .dsb-card { display: none; }
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 28px; }
+}
+@media(max-width: 768px) {
+  .nav-menu, .nav-actions { display: none; }
+  .hamburger { display: flex; }
+  #mobile-menu { display: block; }
+  .hero-inner { grid-template-columns: 1fr; gap: 40px; text-align: center; }
+  .hero-cta { justify-content: center; }
+  .hero-stats { justify-content: center; gap: 20px; }
+  .hero-visual { order: -1; }
+  .float-card.left { left: 0; }
+  .float-card.right { right: 0; }
+  .hero-card { width: 260px; }
+  .sbar { flex-direction: column; }
+  .sbar-div { width: 100%; height: 1px; }
+  .footer-grid { grid-template-columns: 1fr; }
+  .modal-actions { flex-direction: column; }
+}
+@media(max-width: 480px) {
+  .prod-grid { grid-template-columns: 1fr; }
+  .form-row2 { grid-template-columns: 1fr; }
+  .stat-grid { grid-template-columns: 1fr 1fr; }
+  .history-card { flex-direction: column; align-items: flex-start; }
+  .history-actions { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================
+     TOAST NOTIFICATION
+     ============================================ -->
+<div id="toast"></div>
+
+<!-- ============================================
+     MODALS
+     ============================================ -->
+
+<!-- Booking Confirmation Modal -->
+<div id="modal-booking" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-icon">🎉</div>
+    <h3>Konfirmasi Pemesanan</h3>
+    <p>Kamu akan menyewa <strong id="confirm-item-name">Laptop ASUS ROG i5</strong> selama <strong id="confirm-dur">1 hari</strong>. Total pembayaran <strong id="confirm-total" style="color:var(--teal)">Rp 290.000</strong> akan ditahan sistem Escrow RentJo.</p>
+    <div class="modal-actions">
+      <button class="btn btn-outline btn-full" onclick="closeModal('modal-booking')">Batal</button>
+      <button class="btn btn-primary btn-full" onclick="confirmBooking()">✓ Konfirmasi & Bayar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Booking Success Modal -->
+<div id="modal-success" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-icon" style="background:#D1FAE5;font-size:32px">✅</div>
+    <h3>Pesanan Berhasil!</h3>
+    <p>Pesananmu sudah dikirim ke provider. Tunggu konfirmasi dari provider dalam 1-2 jam. Kamu bisa pantau status di halaman <strong>Pesanan</strong>.</p>
+    <div style="background:var(--surf2);border-radius:var(--r);padding:14px;margin-bottom:20px;text-align:left">
+      <div style="font-size:12px;color:var(--text3);font-weight:700;margin-bottom:6px">ORDER ID</div>
+      <div id="modal-order-id" style="font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:800;color:var(--teal)">#RJ-0000</div>
+      <div style="margin-top:10px;display:flex;align-items:center;gap:8px">
+        <span class="badge bw">⌛ Menunggu Approval Provider</span>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline btn-full" onclick="closeModal('modal-success');goPage('home-logged')">Beranda</button>
+      <button class="btn btn-primary btn-full" onclick="closeModal('modal-success');goPage('history')">Lihat Pesanan →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Item Modal -->
+<div id="modal-add-item" class="modal-overlay">
+  <div class="modal add-modal" style="max-height:90vh;overflow-y:auto">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+      <h3>Tambah Barang/Jasa</h3>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-add-item')">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="form-group">
+        <label class="form-label">Nama Barang/Jasa</label>
+        <input class="form-input" type="text" id="new-item-name" placeholder="cth: Laptop ASUS ROG i5 Gen 12">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Kategori</label>
+        <div class="cat-pills" id="new-item-cat">
+          <div class="cat-pill-opt active" onclick="selectCat(this)">💻 Gadget</div>
+          <div class="cat-pill-opt" onclick="selectCat(this)">📷 Event</div>
+          <div class="cat-pill-opt" onclick="selectCat(this)">🎓 Akademik</div>
+          <div class="cat-pill-opt" onclick="selectCat(this)">👘 Apparel</div>
+          <div class="cat-pill-opt" onclick="selectCat(this)">🏍️ Transport</div>
+          <div class="cat-pill-opt" onclick="selectCat(this)">🎨 Creative</div>
+        </div>
+      </div>
+      <div class="form-row2">
+        <div class="form-group">
+          <label class="form-label">Harga per Hari (Rp)</label>
+          <input class="form-input" type="number" id="new-item-price" placeholder="85000">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Deposit (Rp)</label>
+          <input class="form-input" type="number" id="new-item-deposit" placeholder="200000">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Lokasi</label>
+        <input class="form-input" type="text" id="new-item-loc" placeholder="cth: Unsrat, Manado">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Deskripsi Singkat</label>
+        <textarea class="form-input" id="new-item-desc" rows="3" placeholder="Jelaskan kondisi, kelengkapan, dan syarat sewa..."></textarea>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="submitNewItem()">🚀 Publikasikan Listing</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================
+     NAVBAR
+     ============================================ -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <div class="nav-logo" onclick="goPage('home')">RentJo</div>
+    <div class="nav-menu" id="main-nav">
+      <button class="nav-item active" data-page="home" onclick="goPage('home-logged')">Beranda</button>
+      <button class="nav-item" data-page="layanan" onclick="goPage('layanan')">Jelajahi</button>
+      <button class="nav-item" data-page="history" onclick="goPage('history')">Pesanan</button>
+      <button class="nav-item" data-page="dashboard" onclick="goPage('dashboard')">Dashboard</button>
+    </div>
+    <div class="nav-spacer"></div>
+    <div class="nav-actions" id="nav-guest">
+      <button class="btn btn-ghost btn-sm" onclick="goPage('login')">Masuk</button>
+      <button class="btn btn-primary btn-sm" onclick="goPage('register')">Daftar Gratis</button>
+    </div>
+    <div class="nav-actions hidden" id="nav-user">
+      <button class="btn btn-outline btn-sm" onclick="goPage('profile')">👤 Jean</button>
+    </div>
+    <button class="hamburger" id="hbg" onclick="toggleMob()">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ============================================
+     MOBILE MENU
+     ============================================ -->
+<div id="mobile-menu">
+  <div class="mob-inner">
+    <button class="mob-item active" onclick="goPage('home-logged');closeMob()">🏠 Beranda</button>
+    <button class="mob-item" onclick="goPage('layanan');closeMob()">📋 Jelajahi</button>
+    <button class="mob-item" onclick="goPage('history');closeMob()">📦 Pesanan</button>
+    <button class="mob-item" onclick="goPage('dashboard');closeMob()">📊 Dashboard Provider</button>
+    <div class="mob-div"></div>
+    <button class="mob-item" onclick="goPage('profile');closeMob()">👤 Profil Saya</button>
+    <div class="mob-div"></div>
+    <div id="mob-guest-actions" style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
+      <button class="btn btn-outline btn-full btn-lg" onclick="goPage('login');closeMob()">Masuk</button>
+      <button class="btn btn-primary btn-full btn-lg" onclick="goPage('register');closeMob()">Daftar Gratis</button>
+    </div>
+    <div id="mob-user-actions" class="hidden" style="margin-top:12px">
+      <button class="btn btn-danger btn-full" onclick="doLogout();closeMob()">🚪 Keluar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE: LOGIN
+     ============================================================ -->
+<div id="page-login" class="page">
+  <div class="auth-page">
+    <div class="auth-left">
+      <div class="auth-bg1"></div><div class="auth-bg2"></div>
+      <div class="auth-left-content">
+        <div class="auth-logo">RentJo</div>
+        <h2>Sewa Lebih Mudah, Penghasilan Lebih Nyata</h2>
+        <p>Platform P2P rental mahasiswa terpercaya. Bergabung dengan ribuan pengguna aktif di seluruh kampus Indonesia.</p>
+        <ul class="auth-feats">
+          <li><div class="auth-fic">🔐</div>Escrow system — dana 100% aman</li>
+          <li><div class="auth-fic">✅</div>Verifikasi KTP & selfie real-time</li>
+          <li><div class="auth-fic">📍</div>Temukan aset terdekat dari kampusmu</li>
+          <li><div class="auth-fic">⭐</div>Sistem rating dua arah yang jujur</li>
+        </ul>
+      </div>
+      <div class="auth-testi">
+        <blockquote>"RentJo bener-bener ngebantu pas butuh laptop mendadak buat sidang. Prosesnya cepet dan aman!"</blockquote>
+        <div class="tf">
+          <div class="av av-t" style="width:34px;height:34px;font-size:13px">AK</div>
+          <div><div class="tn">Andi Kurniawan</div><div class="tr">Mahasiswa Unsrat · ⭐ 5.0</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-wrap">
+        <div class="auth-hdr">
+          <div class="auth-logo" style="margin-bottom:8px;justify-content:center;display:flex">RentJo</div>
+          <h2>Selamat Datang Kembali</h2>
+          <p>Masuk untuk mengelola aset dan pesananmu</p>
+        </div>
+        <div class="auth-form">
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <div class="fii"><span class="fii-icon">📧</span><input class="form-input" type="email" id="login-email" placeholder="email@mahasiswa.ac.id"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <div class="pass-wrap"><input class="form-input" type="password" id="login-pass" placeholder="Masukkan password"><button class="pass-toggle" onclick="togglePw('login-pass',this)">👁️</button></div>
+          </div>
+          <button class="btn btn-primary btn-full btn-lg" onclick="doLogin()">Masuk Sekarang</button>
+          <div class="or-div"><span>atau</span></div>
+          <button class="btn btn-outline btn-full" onclick="doLogin()">🔑 Masuk dengan Google</button>
+        </div>
+        <div class="auth-bottom">Belum punya akun? <a onclick="goPage('register')">Daftar Gratis →</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE: REGISTER
+     ============================================================ -->
+<div id="page-register" class="page">
+  <div class="auth-page">
+    <div class="auth-left">
+      <div class="auth-bg1"></div><div class="auth-bg2"></div>
+      <div class="auth-left-content">
+        <div class="auth-logo">RentJo</div>
+        <h2>Mulai Sewa & Hasilkan Uang dari Asetmu</h2>
+        <p>Daftar gratis, verifikasi identitas, dan langsung bisa listing atau sewa barang dalam hitungan menit.</p>
+        <ul class="auth-feats">
+          <li><div class="auth-fic">🚀</div>Daftar gratis, tanpa biaya setup</li>
+          <li><div class="auth-fic">💰</div>Hasilkan uang dari barang yang jarang dipakai</li>
+          <li><div class="auth-fic">🛡️</div>Asuransi barang hingga Rp 5 juta</li>
+          <li><div class="auth-fic">📱</div>Notifikasi real-time setiap transaksi</li>
+        </ul>
+      </div>
+      <div class="auth-testi">
+        <blockquote>"Dalam sebulan pertama, kamera saya sudah disewa 8x dan dapat Rp 960.000. Mantap!"</blockquote>
+        <div class="tf">
+          <div class="av av-p" style="width:34px;height:34px;font-size:13px">SR</div>
+          <div><div class="tn">Sari Ramdhani</div><div class="tr">Provider Kamera · Unsrat</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-wrap">
+        <div class="auth-hdr">
+          <h2>Buat Akun Baru</h2>
+          <p>Bergabung dengan ribuan mahasiswa di RentJo</p>
+        </div>
+        <div class="auth-form">
+          <div class="form-row2">
+            <div class="form-group"><label class="form-label">Nama Depan</label><input class="form-input" placeholder="Jean"></div>
+            <div class="form-group"><label class="form-label">Nama Belakang</label><input class="form-input" placeholder="Naomi"></div>
+          </div>
+          <div class="form-group"><label class="form-label">Email</label><div class="fii"><span class="fii-icon">📧</span><input class="form-input" placeholder="email@mahasiswa.ac.id"></div></div>
+          <div class="form-group"><label class="form-label">No. HP</label><div class="fii"><span class="fii-icon">📱</span><input class="form-input" placeholder="+62 812-3456-7890"></div></div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <div class="pass-wrap"><input class="form-input" type="password" id="reg-pass" placeholder="Minimal 8 karakter" oninput="checkStr(this)"><button class="pass-toggle" onclick="togglePw('reg-pass',this)">👁️</button></div>
+            <div class="str-wrap"><div class="str-seg" id="s1"></div><div class="str-seg" id="s2"></div><div class="str-seg" id="s3"></div><div class="str-seg" id="s4"></div></div>
+            <div class="str-lbl" id="slbl" style="color:var(--text3)">Masukkan password</div>
+          </div>
+          <div class="form-group"><label class="form-label">Perguruan Tinggi</label><input class="form-input" placeholder="Universitas Hasanuddin"></div>
+          <button class="btn btn-primary btn-full btn-lg" onclick="doRegister()">🚀 Daftar Gratis</button>
+        </div>
+        <div class="auth-bottom">Sudah punya akun? <a onclick="goPage('login')">Masuk →</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE: HOME (GUEST — landing)
+     ============================================================ -->
+<div id="page-home" class="page active pt-nav">
+  <section class="hero">
+    <div class="hero-orb1"></div><div class="hero-orb2"></div><div class="hero-grid-bg"></div>
+    <div class="container">
+      <div class="hero-inner">
+        <div>
+          <h1>Platform Sewa <em>Barang & Jasa</em> untuk Mahasiswa</h1>
+          <p class="hero-desc">RentJo menghubungkan pemilik aset dengan penyewa secara aman dan terpercaya. Dari laptop hingga fotografer — semua ada di satu ekosistem kampus.</p>
+          <div class="hero-cta">
+            <button class="btn btn-primary btn-xl" onclick="goPage('layanan')">Mulai Sewa Sekarang</button>
+            <button class="btn btn-white-ol btn-xl" onclick="goPage('login')">Jadi Provider →</button>
+          </div>
+          <div class="hero-stats">
+            <div><div class="hero-sv">2.400+</div><div class="hero-sl">Item Tersedia</div></div>
+            <div><div class="hero-sv">800+</div><div class="hero-sl">Pengguna Aktif</div></div>
+            <div><div class="hero-sv">4.9★</div><div class="hero-sl">Rating Rata-rata</div></div>
+            <div><div class="hero-sv">7</div><div class="hero-sl">Kategori</div></div>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-glow"></div>
+          <div class="float-card left"><div class="fc-lbl">💰 Pendapatan Hari Ini</div><div class="fc-val">Rp 1.240.000</div><div class="fc-sub" style="color:var(--success);font-weight:700">↑ +12%</div></div>
+          <div class="float-card right"><div class="fc-lbl">⭐ Ulasan Terbaru</div><div class="fc-val" style="font-size:13px">Laptop ASUS ROG</div><div class="fc-sub">5.0 · "Recommended!"</div></div>
+          <div class="hero-card">
+            <div class="hcard-hdr"><div style="width:36px;height:36px;border-radius:10px;background:var(--teal-l);display:flex;align-items:center;justify-content:center;font-size:18px">🔍</div><div><h5>Tersedia Sekarang</h5><p>Di sekitar kampusmu</p></div></div>
+            <div class="hc-item" onclick="goPage('detail')"><div class="hc-icon" style="background:#EDE9FE">💻</div><div><div class="hc-name">Laptop ASUS ROG i5</div><div class="hc-price">Rp 85.000/hari</div><div class="hc-loc">📍 Unsrat · 0.3km</div></div></div>
+            <div class="hc-item" onclick="goPage('detail')"><div class="hc-icon" style="background:#FCE7F3">📷</div><div><div class="hc-name">Kamera Sony A7 III</div><div class="hc-price">Rp 120.000/hari</div><div class="hc-loc">📍 Unsrat · 1.2km</div></div></div>
+            <div class="hc-item" onclick="goPage('detail')"><div class="hc-icon" style="background:#D1FAE5">🎓</div><div><div class="hc-name">Tutor Statistik SPSS</div><div class="hc-price">Rp 50.000/jam</div><div class="hc-loc">📍 Unsrat · Online</div></div></div>
+            <button class="btn btn-primary btn-full" style="margin-top:10px" onclick="goPage('layanan')">Lihat Semua →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="trust-bar">
+    <div class="trust-inner container">
+      <div class="trust-item"><div class="trust-ic">🔐</div>Escrow System Aman</div>
+      <div class="trust-item"><div class="trust-ic">✅</div>Verifikasi KTP & Wajah</div>
+      <div class="trust-item"><div class="trust-ic">🛡️</div>Asuransi Opsional</div>
+      <div class="trust-item"><div class="trust-ic">📍</div>Berbasis Lokasi Kampus</div>
+      <div class="trust-item"><div class="trust-ic">⭐</div>Rating Dua Arah</div>
+    </div>
+  </div>
+
+  <section class="section section-alt">
+    <div class="container">
+      <div class="reveal"><div class="eyebrow">Kategori Layanan</div><h2>Semua Kebutuhan Kampus<br>Ada di RentJo</h2><p class="s-lead">Dari gadget kuliah hingga jasa profesional — satu platform untuk seluruh ekosistem mahasiswa.</p></div>
+      <div class="cat-grid reveal">
+        <div class="cat-card" onclick="goPage('layanan')"><div class="cat-ib">💻</div><h4>Gadget & IT</h4><p>Laptop, HP, Tablet</p><span class="cat-count">230+ item</span></div>
+        <div class="cat-card" onclick="goPage('layanan')"><div class="cat-ib">🎬</div><h4>Event & Creative</h4><p>Proyektor, Kamera</p><span class="cat-count">180+ item</span></div>
+        <div class="cat-card" onclick="goPage('layanan')"><div class="cat-ib">👘</div><h4>Apparel & Style</h4><p>Toga, Kebaya, Jas</p><span class="cat-count">120+ item</span></div>
+        <div class="cat-card" onclick="goPage('layanan')"><div class="cat-ib">🏍️</div><h4>Transportasi</h4><p>Motor, Sepeda</p><span class="cat-count">90+ item</span></div>
+        <div class="cat-card" onclick="goPage('layanan')"><div class="cat-ib">🎨</div><h4>Creative Hub</h4><p>Alat desain & cetak</p><span class="cat-count">150+ item</span></div>
+        <div class="cat-card" onclick="goPage('layanan')"><div class="cat-ib">🎓</div><h4>Akademik & Skill</h4><p>Tutor, jasa SPSS</p><span class="cat-count">200+ item</span></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand"><h3>RentJo</h3><p>Platform sewa barang & jasa P2P khusus mahasiswa Indonesia. Aman, mudah, dan terpercaya.</p></div>
+        <div class="footer-col"><h5>Platform</h5><ul><li>Cara Kerja</li><li>Kategori</li><li>Bundling Paket</li><li>Provider</li></ul></div>
+        <div class="footer-col"><h5>Support</h5><ul><li>Bantuan</li><li>Kebijakan Privasi</li><li>Syarat & Ketentuan</li><li>Hubungi Kami</li></ul></div>
+        <div class="footer-col"><h5>Sosial</h5><ul><li>Instagram</li><li>TikTok</li><li>Twitter</li><li>YouTube</li></ul></div>
+      </div>
+      <div class="footer-bottom"><span>© 2026 RentJo. All rights reserved.</span><span>Made with ❤️ for Mahasiswa Indonesia</span></div>
+    </div>
+  </footer>
+</div>
+
+<!-- ============================================================
+     PAGE: HOME AFTER LOGIN
+     ============================================================ -->
+<div id="page-home-logged" class="page pt-nav">
+  <!-- Search Hero -->
+  <div class="home-search-section">
+    <div class="container">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+        <div class="av av-t" style="width:44px;height:44px;font-size:16px">JN</div>
+        <div>
+          <div style="color:rgba(255,255,255,.65);font-size:13px">Selamat datang kembali 👋</div>
+          <div style="color:white;font-size:18px;font-weight:800">Jean Naomi</div>
+        </div>
+      </div>
+      <h2 class="search-hero-title">Mau sewa apa hari ini?</h2>
+      <p class="search-hero-sub">Temukan barang & jasa terdekat dari kampusmu</p>
+      <div class="sbar">
+        <div class="sbar-iw"><span class="sbar-ic">🔍</span><input type="text" id="home-search" placeholder="Cari laptop, kamera, toga..." onkeypress="handleSearch(event)"></div>
+        <div class="sbar-div"></div>
+        <div class="sbar-f">📍 Semua Lokasi ▾</div>
+        <button class="btn btn-primary" onclick="goPage('layanan')">Cari</button>
+      </div>
+      <div class="home-cats">
+        <div class="home-cat-chip active" onclick="setCatChip(this)">✨ Semua</div>
+        <div class="home-cat-chip" onclick="setCatChip(this)">💻 Gadget</div>
+        <div class="home-cat-chip" onclick="setCatChip(this)">📷 Event</div>
+        <div class="home-cat-chip" onclick="setCatChip(this)">🎓 Akademik</div>
+        <div class="home-cat-chip" onclick="setCatChip(this)">👘 Apparel</div>
+        <div class="home-cat-chip" onclick="setCatChip(this)">🏍️ Transport</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Listing Grid -->
+  <div class="container" style="padding-top:36px;padding-bottom:80px">
+    <!-- Active Order Banner (if any) -->
+    <div id="active-order-banner" class="hidden" style="background:linear-gradient(135deg,#065F46,#059669);border-radius:var(--r-lg);padding:16px 20px;margin-bottom:24px;display:flex;align-items:center;gap:16px">
+      <div style="font-size:28px">📦</div>
+      <div style="flex:1;color:white">
+        <div style="font-weight:700;font-size:15px">Pesanan Aktif!</div>
+        <div style="font-size:13px;opacity:.85" id="active-order-text">Laptop ASUS ROG · Menunggu approval</div>
+      </div>
+      <button class="btn btn-white-ol btn-sm" onclick="goPage('history')">Lihat →</button>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px">
+      <div><div class="eyebrow" style="margin-bottom:4px">Listing Terbaru</div><h3>Tersedia di Sekitarmu</h3></div>
+      <button class="btn btn-outline btn-sm" onclick="goPage('layanan')">Lihat Semua →</button>
+    </div>
+    <div class="prod-grid">
+      <div class="prod-card" onclick="openDetail('Laptop ASUS ROG i5 Gen 12','85.000','💻','Gadget','#EDE9FE','42','4.9','Unsrat')">
+        <div class="prod-img" style="background:#EDE9FE">💻<div class="prod-badge"><span class="badge bs">● Tersedia</span></div></div>
+        <div class="prod-body"><span class="badge bn" style="font-size:10px">GADGET</span><div class="prod-title" style="margin-top:6px">Laptop ASUS ROG i5 Gen 12</div><div class="prod-meta">📍 Unsrat · ⭐ 4.9 (42 ulasan)</div><div class="prod-foot"><span class="prod-price">Rp 85rb/hari</span><button class="btn btn-primary btn-sm">Sewa</button></div></div>
+      </div>
+      <div class="prod-card" onclick="openDetail('Kamera Sony A7 III','120.000','📷','Event','#FCE7F3','28','5.0','Unsrat')">
+        <div class="prod-img" style="background:#FCE7F3">📷<div class="prod-badge"><span class="badge bs">● Tersedia</span></div></div>
+        <div class="prod-body"><span class="badge bw" style="font-size:10px">EVENT</span><div class="prod-title" style="margin-top:6px">Kamera Sony A7 III + Lensa</div><div class="prod-meta">📍 Unsrat · ⭐ 5.0 (28 ulasan)</div><div class="prod-foot"><span class="prod-price">Rp 120rb/hari</span><button class="btn btn-primary btn-sm">Sewa</button></div></div>
+      </div>
+      <div class="prod-card" onclick="openDetail('Kebaya Wisuda Lengkap','200.000','👘','Apparel','#FEE2E2','89','4.7','Unsrat')">
+        <div class="prod-img" style="background:#FEE2E2">👘<div class="prod-badge"><span class="badge bw">● Terbatas</span></div></div>
+        <div class="prod-body"><span class="badge bd" style="font-size:10px">APPAREL</span><div class="prod-title" style="margin-top:6px">Kebaya Wisuda Lengkap</div><div class="prod-meta">📍 Unsrat · ⭐ 4.7 (89 ulasan)</div><div class="prod-foot"><span class="prod-price">Rp 200rb/hari</span><button class="btn btn-primary btn-sm">Sewa</button></div></div>
+      </div>
+      <div class="prod-card" onclick="openDetail('Jasa Olah Data SPSS','75.000','📊','Akademik','#D1FAE5','33','4.9','Unsrat')">
+        <div class="prod-img" style="background:#D1FAE5">📊<div class="prod-badge"><span class="badge bs">● Tersedia</span></div></div>
+        <div class="prod-body"><span class="badge bs" style="font-size:10px">AKADEMIK</span><div class="prod-title" style="margin-top:6px">Jasa Olah Data SPSS & AMOS</div><div class="prod-meta">📍 Unsrat · Online · ⭐ 4.9 (33 ulasan)</div><div class="prod-foot"><span class="prod-price">Rp 75rb/sesi</span><button class="btn btn-primary btn-sm">Pesan</button></div></div>
+      </div>
+      <div class="prod-card" onclick="openDetail('Motor Honda Scoopy 2023','60.000','🏍️','Transport','#DBEAFE','17','4.8','Unsrat')">
+        <div class="prod-img" style="background:#DBEAFE">🏍️<div class="prod-badge"><span class="badge bs">● Tersedia</span></div></div>
+        <div class="prod-body"><span class="badge bn" style="font-size:10px">TRANSPORT</span><div class="prod-title" style="margin-top:6px">Motor Honda Scoopy 2023</div><div class="prod-meta">📍 Unsrat · ⭐ 4.8 (17 ulasan)</div><div class="prod-foot"><span class="prod-price">Rp 60rb/hari</span><button class="btn btn-primary btn-sm">Sewa</button></div></div>
+      </div>
+      <div class="prod-card" onclick="openDetail('Proyektor Epson Full HD','90.000','📽️','Event','#E0F2FE','15','4.8','Unsrat')">
+        <div class="prod-img" style="background:#E0F2FE">📽️<div class="prod-badge"><span class="badge bt">● Aktif</span></div></div>
+        <div class="prod-body"><span class="badge bw" style="font-size:10px">EVENT</span><div class="prod-title" style="margin-top:6px">Proyektor Epson Full HD</div><div class="prod-meta">📍 Unsrat · ⭐ 4.8 (15 ulasan)</div><div class="prod-foot"><span class="prod-price">Rp 90rb/hari</span><button class="btn btn-primary btn-sm">Sewa</button></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE: LAYANAN (Jelajahi)
+     ============================================================ -->
+<div id="page-layanan" class="page pt-nav">
+  <div class="page-hero">
+    <div class="container page-hero-inner">
+      <div class="breadcrumb"><a onclick="goPage('home-logged')">Beranda</a> / Jelajahi</div>
+      <h1>Jelajahi Semua Layanan</h1>
+      <p>Temukan barang & jasa dari ribuan listing terpercaya di ekosistem kampus.</p>
+      <div class="sbar reveal">
+        <div class="sbar-iw"><span class="sbar-ic">🔍</span><input type="text" placeholder="Cari laptop, kamera, fotografer, MUA..."></div>
+        <div class="sbar-div"></div>
+        <div class="sbar-f">📍 Lokasi Terdekat ▾</div>
+        <div class="sbar-div"></div>
+        <div class="sbar-f">📅 Pilih Tanggal ▾</div>
+        <button class="btn btn-primary" style="flex-shrink:0" onclick="showToast('🔍 Mencari...')">Cari</button>
+      </div>
+    </div>
+  </div>
+  <div class="container">
+    <div class="lay-layout">
+      <aside class="fsidebar">
+        <div class="fcard">
+          <div class="fcard-head">Kategori <span class="reset" onclick="showToast('Filter direset')">Reset</span></div>
+          <div class="fcard-body">
+            <div class="fopt"><input type="checkbox" class="fchk" checked><span class="flbl">Semua</span></div>
+            <div class="fopt"><input type="checkbox" class="fchk" checked><span class="flbl">Gadget & IT</span><span class="fct">230</span></div>
+            <div class="fopt"><input type="checkbox" class="fchk"><span class="flbl">Event & Creative</span><span class="fct">180</span></div>
+            <div class="fopt"><input type="checkbox" class="fchk"><span class="flbl">Apparel & Style</span><span class="fct">120</span></div>
+            <div class="fopt"><input type="checkbox" class="fchk"><span class="flbl">Transportasi</span><span class="fct">90</span></div>
+            <div class="fopt"><input type="checkbox" class="fchk"><span class="flbl">Creative Hub</span><span class="fct">150</span></div>
+            <div class="fopt"><input type="checkbox" class="fchk"><span class="flbl">Akademik & Skill</span><span class="fct">200</span></div>
+          </div>
+        </div>
+        <div class="fcard">
+          <div class="fcard-head">Urutkan</div>
+          <div class="fcard-body"><select class="fsel"><option>Terdekat</option><option>Harga Terendah</option><option>Rating Tertinggi</option><option>Terlaris</option></select></div>
+        </div>
+        <div class="fcard">
+          <div class="fcard-head">Rentang Harga (Rp)</div>
+          <div class="fcard-body"><div class="prow"><input type="number" placeholder="Min" value="0"><input type="number" placeholder="Max" value="500000"></div></div>
+        </div>
+        <div class="fcard">
+          <div class="fcard-head">Rating Minimum</div>
+          <div class="fcard-body">
+            <div class="fopt"><input type="radio" class="fchk" name="rt"><span class="flbl">⭐⭐⭐⭐⭐ 5.0</span></div>
+            <div class="fopt"><input type="radio" class="fchk" name="rt" checked><span class="flbl">⭐⭐⭐⭐ 4.0+</span></div>
+            <div class="fopt"><input type="radio" class="fchk" name="rt"><span class="flbl">⭐⭐⭐ 3.0+</span></div>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="showToast('✓ Filter diterapkan!')">Terapkan Filter</button>
+      </aside>
+      <div>
+        <div class="res-head">
+          <div class="res-ct">Menampilkan <strong>6 hasil</strong> dari 1.050 listing</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <div class="tag-pill active" onclick="setPill(this)">Semua</div>
+            <div class="tag-pill" onclick="setPill(this)">💻 Gadget</div>
+            <div class="tag-pill" onclick="setPill(this)">📸 Creative</div>
+            <div class="tag-pill" onclick="setPill(this)">🎓 Akademik</div>
+          </div>
+        </div>
+        <div class="res-grid">
+          <div class="lcard" onclick="openDetail('Laptop ASUS ROG i5 Gen 12','85.000','💻','Gadget','#EDE9FE','42','4.9','Unsrat')"><div class="lcard-img" style="background:#EDE9FE">💻</div><div class="lcard-body"><div><span class="badge bn" style="font-size:10px">Gadget</span></div><div class="lcard-title">Laptop ASUS ROG i5 Gen 12</div><div class="lcard-meta">📍 Unsrat, Manado · ⭐ 4.9 (42 ulasan)</div><p style="font-size:13px;color:var(--text2);line-height:1.6">Laptop gaming bertenaga tinggi. Cocok untuk desain, coding, dan presentasi. Tersedia charger & tas.</p><div class="lcard-foot"><span class="prod-price">Rp 85.000/hari</span><button class="btn btn-primary btn-sm">Lihat Detail</button></div></div></div>
+          <div class="lcard" onclick="openDetail('Kamera Sony A7 III','120.000','📷','Event','#FCE7F3','28','5.0','Unsrat')"><div class="lcard-img" style="background:#FCE7F3">📷</div><div class="lcard-body"><div><span class="badge bw" style="font-size:10px">Event</span></div><div class="lcard-title">Kamera Sony A7 III + Lensa Kit</div><div class="lcard-meta">📍 Unsrat, Manado · ⭐ 5.0 (28 ulasan)</div><p style="font-size:13px;color:var(--text2);line-height:1.6">Kamera mirrorless full-frame dengan lensa 28-70mm. Cocok untuk foto wisuda dan konten kreatif.</p><div class="lcard-foot"><span class="prod-price">Rp 120.000/hari</span><button class="btn btn-primary btn-sm">Lihat Detail</button></div></div></div>
+          <div class="lcard" onclick="openDetail('Makeup Artist Wisuda','150.000','💄','Creative','#FCE7F3','61','4.8','Unsrat')"><div class="lcard-img" style="background:#FCE7F3">💄</div><div class="lcard-body"><div><span class="badge bt" style="font-size:10px">Creative</span></div><div class="lcard-title">Makeup Artist (MUA) Wisuda</div><div class="lcard-meta">📍 Unsrat · Freelancer · ⭐ 4.8 (61 ulasan)</div><p style="font-size:13px;color:var(--text2);line-height:1.6">MUA profesional berpengalaman 3 tahun. Termasuk konsultasi, makeup tahan lama, dan touch-up.</p><div class="lcard-foot"><span class="prod-price">Rp 150.000/sesi</span><button class="btn btn-primary btn-sm">Lihat Detail</button></div></div></div>
+          <div class="lcard" onclick="openDetail('Jasa Olah Data SPSS','75.000','📊','Akademik','#D1FAE5','33','4.9','Unsrat')"><div class="lcard-img" style="background:#D1FAE5">📊</div><div class="lcard-body"><div><span class="badge bs" style="font-size:10px">Akademik</span></div><div class="lcard-title">Jasa Olah Data SPSS & AMOS</div><div class="lcard-meta">📍 Unsrat · Online · ⭐ 4.9 (33 ulasan)</div><p style="font-size:13px;color:var(--text2);line-height:1.6">Analisis statistik untuk skripsi dan tesis. Output laporan lengkap beserta interpretasi hasil.</p><div class="lcard-foot"><span class="prod-price">Rp 75.000/sesi</span><button class="btn btn-primary btn-sm">Lihat Detail</button></div></div></div>
+          <div class="lcard" onclick="openDetail('Kebaya Wisuda Lengkap','200.000','👘','Apparel','#FEE2E2','89','4.7','Unsrat')"><div class="lcard-img" style="background:#FEE2E2">👘</div><div class="lcard-body"><div><span class="badge bd" style="font-size:10px">Apparel</span></div><div class="lcard-title">Sewa Kebaya Wisuda Lengkap</div><div class="lcard-meta">📍 Unsrat, Manado · ⭐ 4.7 (89 ulasan)</div><p style="font-size:13px;color:var(--text2);line-height:1.6">Set lengkap kebaya termasuk kain bawahan, selendang, dan aksesori kepala. Tersedia berbagai ukuran.</p><div class="lcard-foot"><span class="prod-price">Rp 200.000/hari</span><button class="btn btn-primary btn-sm">Lihat Detail</button></div></div></div>
+          <div class="lcard" onclick="openDetail('Motor Honda Scoopy 2023','60.000','🏍️','Transport','#DBEAFE','17','4.8','Unsrat')"><div class="lcard-img" style="background:#DBEAFE">🏍️</div><div class="lcard-body"><div><span class="badge bn" style="font-size:10px">Transport</span></div><div class="lcard-title">Motor Honda Scoopy 2023</div><div class="lcard-meta">📍 Unsrat, Manado · ⭐ 4.8 (17 ulasan)</div><p style="font-size:13px;color:var(--text2);line-height:1.6">Motor matic kondisi prima dengan isi bensin dan helm. Antar-jemput area unsrat tersedia.</p><div class="lcard-foot"><span class="prod-price">Rp 60.000/hari</span><button class="btn btn-primary btn-sm">Lihat Detail</button></div></div></div>
+        </div>
+        <div class="pgn">
+          <button class="pg-btn">‹</button>
+          <button class="pg-btn active">1</button>
+          <button class="pg-btn">2</button>
+          <button class="pg-btn">3</button>
+          <span style="color:var(--text3);padding:0 4px">...</span>
+          <button class="pg-btn">12</button>
+          <button class="pg-btn">›</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE: DETAIL PRODUK
+     ============================================================ -->
+<div id="page-detail" class="page pt-nav">
+  <div style="background:var(--surf2);border-bottom:1px solid var(--border);padding:12px 0">
+    <div class="container" style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2)">
+      <a onclick="goPage('home-logged')" style="cursor:pointer;color:var(--teal);font-weight:600">Beranda</a> /
+      <a onclick="goPage('layanan')" style="cursor:pointer;color:var(--teal);font-weight:600">Jelajahi</a> /
+      <span id="det-breadcrumb" style="font-weight:600;color:var(--text)">Laptop ASUS ROG</span>
+    </div>
+  </div>
+  <div class="container">
+    <div class="det-layout">
+      <div>
+        <div class="det-img" id="det-img-display">💻</div>
+        <div class="det-thumbs">
+          <div class="thumb active" id="det-thumb">💻</div>
+          <div class="thumb">🔌</div><div class="thumb">💼</div><div class="thumb">📦</div>
+        </div>
+        <div class="det-tabs">
+          <button class="dtab active" onclick="setDtab(this)">Deskripsi</button>
+          <button class="dtab" onclick="setDtab(this)">Ketentuan</button>
+          <button class="dtab" onclick="setDtab(this)" id="det-reviews-tab">Ulasan (42)</button>
+        </div>
+        <div style="font-size:15px;color:var(--text2);line-height:1.8" id="det-desc-content">
+          <p>Laptop gaming dan kerja bertenaga tinggi. Cocok untuk desain grafis, coding, presentasi, dan aktivitas kuliah berat. Dilengkapi charger original, tas laptop, dan panduan penggunaan.</p>
+          <br><p><strong>Spesifikasi:</strong></p>
+          <ul style="margin-left:20px;margin-top:8px;display:flex;flex-direction:column;gap:6px">
+            <li>Prosesor: Intel Core i5 Gen 12</li><li>RAM: 16GB DDR5</li>
+            <li>Storage: 512GB NVMe SSD</li><li>Display: 15.6" FHD 144Hz</li>
+            <li>OS: Windows 11 Home</li>
+          </ul>
+        </div>
+        <div style="margin-top:24px">
+          <h4 style="margin-bottom:16px">Ulasan Pengguna</h4>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="padding:16px;background:var(--surf2);border-radius:var(--r);border:1px solid var(--border)"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><div class="av av-t" style="width:34px;height:34px;font-size:12px">AK</div><div><div style="font-weight:700;font-size:14px">Andi K.</div><div style="font-size:12px;color:var(--text3)">⭐⭐⭐⭐⭐ · 20 Mar 2026</div></div></div><p style="font-size:14px;color:var(--text2)">Laptop-nya berfungsi dengan baik. Prosesnya mudah dan pemiliknya ramah. Recommended!</p></div>
+            <div style="padding:16px;background:var(--surf2);border-radius:var(--r);border:1px solid var(--border)"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><div class="av av-p" style="width:34px;height:34px;font-size:12px">SR</div><div><div style="font-weight:700;font-size:14px">Sari R.</div><div style="font-size:12px;color:var(--text3)">⭐⭐⭐⭐⭐ · 15 Mar 2026</div></div></div><p style="font-size:14px;color:var(--text2)">Kondisi laptopnya sangat bagus seperti baru. Worth it banget untuk skripsi!</p></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="det-sidebar">
+          <div class="ds-card">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span class="badge bs" id="det-status">● Tersedia</span><span class="badge bt" id="det-cat-badge" style="font-size:10px">Gadget</span></div>
+            <h3 id="det-title" style="font-size:19px;margin:10px 0 8px">Laptop ASUS ROG i5 Gen 12</h3>
+            <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text2);margin-bottom:16px;flex-wrap:wrap">
+              <span id="det-rating">⭐ 4.9 (42 ulasan)</span><span>·</span><span id="det-loc">📍 Unsrat, Manado</span>
+            </div>
+            <div class="ds-price" id="det-price">Rp 85.000</div><div class="ds-unit">per hari</div>
+            <div style="border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:14px 0;margin:16px 0">
+              <div class="ds-row"><span class="lbl">Harga/hari</span><span id="ds-harga">Rp 85.000</span></div>
+              <div class="ds-row"><span class="lbl">Durasi</span><span id="ds-dur">1 hari</span></div>
+              <div class="ds-row"><span class="lbl">Platform fee</span><span>Rp 5.000</span></div>
+              <div class="ds-row"><span class="lbl">Deposit</span><span>Rp 200.000</span></div>
+              <div class="ds-row" style="font-weight:700"><span>Total Bayar</span><span id="ds-total" style="color:var(--teal)">Rp 290.000</span></div>
+            </div>
+            <button class="btn btn-primary btn-full btn-lg" onclick="goPage('booking')">🛒 Sewa Sekarang</button>
+            <button class="btn btn-outline btn-full" style="margin-top:10px" onclick="showToast('💬 Membuka chat dengan provider...')">💬 Chat Provider</button>
+            <div class="prov-box">
+              <div class="av av-n" style="width:36px;height:36px;font-size:12px">RD</div>
+              <div style="flex:1"><div style="font-size:14px;font-weight:700">Rendi Darmawan</div><div style="font-size:12px;color:var(--text2)">⭐ 4.9 · 38 transaksi</div></div>
+              <button class="btn btn-ghost btn-sm">Profil →</button>
+            </div>
+            <div class="info-note">🔐 Dana kamu aman. Escrow system memastikan pembayaran hanya diteruskan ke provider setelah kamu konfirmasi.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE: BOOKING
+     ============================================================ -->
+<div id="page-booking" class="page pt-nav">
+  <div style="background:var(--surf2);border-bottom:1px solid var(--border);padding:12px 0">
+    <div class="container" style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2)">
+      <a onclick="goPage('layanan')" style="cursor:pointer;color:var(--teal);font-weight:600">Jelajahi</a> /
+      <a onclick="goPage('detail')" style="cursor:pointer;color:var(--teal);font-weight:600" id="bk-breadcrumb">Laptop ASUS ROG</a> /
+      <span style="font-weight:600;color:var(--text)">Booking</span>
+    </div>
+  </div>
+  <div class="container">
+    <div class="bk-layout">
+      <div>
+        <div style="background:var(--surface);border-radius:var(--r-lg);border:1px solid var(--border);padding:16px 20px;display:flex;align-items:center;gap:14px;margin-bottom:20px">
+          <div id="bk-img" style="width:56px;height:56px;border-radius:var(--r);background:#EDE9FE;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0">💻</div>
+          <div style="flex:1"><div id="bk-title" style="font-size:16px;font-weight:700">Laptop ASUS ROG i5 Gen 12</div><div style="font-size:13px;color:var(--text2)">Provider: Rendi D. · ⭐ 4.9</div></div>
+          <div id="bk-price-display" style="font-size:17px;font-weight:800;color:var(--teal)">Rp 85rb/hari</div>
+        </div>
+
+        <div class="bk-card">
+          <h4>Pilih Tanggal Sewa</h4>
+          <div class="cal-hdr"><button class="cal-nav">‹</button><div style="font-size:15px;font-weight:700">April 2026</div><button class="cal-nav">›</button></div>
+          <div class="cal-grid">
+            <div class="cal-dh">Min</div><div class="cal-dh">Sen</div><div class="cal-dh">Sel</div><div class="cal-dh">Rab</div><div class="cal-dh">Kam</div><div class="cal-dh">Jum</div><div class="cal-dh">Sab</div>
+            <div class="cal-d"></div><div class="cal-d dis">1</div><div class="cal-d dis">2</div><div class="cal-d dis">3</div><div class="cal-d dis">4</div><div class="cal-d dis">5</div><div class="cal-d dis">6</div>
+            <div class="cal-d" onclick="pickDate(this)">7</div><div class="cal-d" onclick="pickDate(this)">8</div><div class="cal-d" onclick="pickDate(this)">9</div><div class="cal-d sel" onclick="pickDate(this)">10</div><div class="cal-d inr" onclick="pickDate(this)">11</div><div class="cal-d" onclick="pickDate(this)">12</div><div class="cal-d" onclick="pickDate(this)">13</div>
+            <div class="cal-d" onclick="pickDate(this)">14</div><div class="cal-d" onclick="pickDate(this)">15</div><div class="cal-d" onclick="pickDate(this)">16</div><div class="cal-d" onclick="pickDate(this)">17</div><div class="cal-d" onclick="pickDate(this)">18</div><div class="cal-d" onclick="pickDate(this)">19</div><div class="cal-d" onclick="pickDate(this)">20</div>
+            <div class="cal-d" onclick="pickDate(this)">21</div><div class="cal-d" onclick="pickDate(this)">22</div><div class="cal-d" onclick="pickDate(this)">23</div><div class="cal-d" onclick="pickDate(this)">24</div><div class="cal-d" onclick="pickDate(this)">25</div><div class="cal-d" onclick="pickDate(this)">26</div><div class="cal-d" onclick="pickDate(this)">27</div>
+            <div class="cal-d" onclick="pickDate(this)">28</div><div class="cal-d" onclick="pickDate(this)">29</div><div class="cal-d" onclick="pickDate(this)">30</div>
+          </div>
+        </div>
+
+        <div class="bk-card">
+          <h4>Pilih Durasi</h4>
+          <div class="dur-opts">
+            <div class="dur-opt active" onclick="setDur(this,1)">1 Hari</div>
+            <div class="dur-opt" onclick="setDur(this,2)">2 Hari</div>
+            <div class="dur-opt" onclick="setDur(this,3)">3 Hari</div>
+            <div class="dur-opt" onclick="setDur(this,5)">5 Hari</div>
+            <div class="dur-opt" onclick="setDur(this,7)">1 Minggu</div>
+          </div>
+        </div>
+
+        <div class="bk-card">
+          <h4>Catatan untuk Provider (Opsional)</h4>
+          <textarea class="form-input" rows="3" placeholder="cth: Butuh laptop untuk presentasi sidang..."></textarea>
+        </div>
+
+        <div class="info-note">🔐 <strong>Pembayaran Aman via Escrow.</strong> Dana ditahan RentJo dan hanya diteruskan ke provider setelah kamu konfirmasi barang diterima.</div>
+      </div>
+
+      <div>
+        <div class="bk-summary">
+          <h4 style="margin-bottom:18px">Ringkasan Pesanan</h4>
+          <div style="display:flex;align-items:center;gap:10px;padding:12px;background:var(--surf2);border-radius:var(--r);margin-bottom:16px">
+            <div id="bk-sum-img" style="font-size:24px">💻</div>
+            <div><div id="bk-sum-name" style="font-size:14px;font-weight:700">Laptop ASUS ROG i5</div><div style="font-size:12px;color:var(--text3)">Provider: Rendi D.</div></div>
+          </div>
+          <div class="bk-sum-row"><span class="lbl">Harga per hari</span><span id="sum-harga">Rp 85.000</span></div>
+          <div class="bk-sum-row"><span class="lbl">Durasi</span><span id="sum-dur">1 hari</span></div>
+          <div class="bk-sum-row"><span class="lbl">Subtotal</span><span id="sum-sub">Rp 85.000</span></div>
+          <div class="bk-sum-row"><span class="lbl">Platform fee</span><span>Rp 5.000</span></div>
+          <div class="bk-sum-row"><span class="lbl">Deposit (refundable)</span><span id="sum-deposit">Rp 200.000</span></div>
+          <div class="bk-tot"><span>Total</span><span id="sum-total" style="color:var(--teal)">Rp 290.000</span></div>
+          <button class="btn btn-primary btn-full btn-lg" style="margin-top:20px" onclick="openBookingModal()">Konfirmasi & Bayar →</button>
+          <div style="text-align:center;font-size:12px;color:var(--text3);margin-top:12px">🔐 Dijamin oleh Escrow System RentJo</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE: HISTORY / PESANAN
+     ============================================================ -->
+<div id="page-history" class="page pt-nav">
+  <div class="page-hero" style="padding:36px 0 28px">
+    <div class="container">
+      <div class="breadcrumb"><a onclick="goPage('home-logged')">Beranda</a> / Pesanan Saya</div>
+      <h2 style="color:white;margin:0">Pesanan Saya</h2>
+    </div>
+  </div>
+  <div class="container" style="padding-top:28px;padding-bottom:80px">
+    <div class="history-tabs">
+      <button class="htab active" onclick="setHistoryTab(this,'semua')">Semua</button>
+      <button class="htab" onclick="setHistoryTab(this,'menunggu')">⌛ Menunggu</button>
+      <button class="htab" onclick="setHistoryTab(this,'aktif')">✅ Aktif</button>
+      <button class="htab" onclick="setHistoryTab(this,'selesai')">☑️ Selesai</button>
+    </div>
+
+    <div id="history-list">
+      <!-- Default seeded orders -->
+      <div class="history-card" data-status="aktif">
+        <div class="history-icon" style="background:#EDE9FE">💻</div>
+        <div class="history-info">
+          <div class="history-name">Laptop ASUS ROG i5 Gen 12</div>
+          <div class="history-sub">Order #RJ-7241 · 10 Apr – 11 Apr 2026 · 1 hari</div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="badge bs">✅ Sedang Disewa</span><span style="font-size:13px;font-weight:700;color:var(--teal)">Rp 290.000</span></div>
+        </div>
+        <div class="history-actions">
+          <button class="btn btn-outline btn-sm" onclick="showToast('💬 Membuka chat...')">Chat</button>
+          <button class="btn btn-success btn-sm" onclick="completeOrder(this)">Selesai</button>
+        </div>
+      </div>
+
+      <div class="history-card" data-status="selesai">
+        <div class="history-icon" style="background:#FCE7F3">📷</div>
+        <div class="history-info">
+          <div class="history-name">Kamera Sony A7 III</div>
+          <div class="history-sub">Order #RJ-6122 · 20 Mar – 21 Mar 2026 · 1 hari</div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="badge bn">☑️ Selesai</span><span style="font-size:13px;font-weight:700;color:var(--teal)">Rp 330.000</span></div>
+        </div>
+        <div class="history-actions">
+          <button class="btn btn-outline btn-sm" onclick="showToast('⭐ Form ulasan dibuka')">Beri Ulasan</button>
+          <button class="btn btn-primary btn-sm" onclick="openDetail('Kamera Sony A7 III','120.000','📷','Event','#FCE7F3','28','5.0','Unsrat');goPage('detail')">Sewa Lagi</button>
+        </div>
+      </div>
+
+      <div class="history-card" data-status="selesai">
+        <div class="history-icon" style="background:#D1FAE5">📊</div>
+        <div class="history-info">
+          <div class="history-name">Jasa Olah Data SPSS</div>
+          <div class="history-sub">Order #RJ-5890 · 5 Mar 2026 · 1 sesi</div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="badge bn">☑️ Selesai</span><span style="font-size:13px;font-weight:700;color:var(--teal)">Rp 80.000</span></div>
+        </div>
+        <div class="history-actions">
+          <button class="btn btn-outline btn-sm" onclick="showToast('⭐ Sudah diberi ulasan')">⭐ Sudah Diulas</button>
+          <button class="btn btn-primary btn-sm" onclick="goPage('layanan')">Sewa Lagi</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="history-empty" class="hidden" style="text-align:center;padding:60px 0">
+      <div style="font-size:60px;margin-bottom:16px">📭</div>
+      <h3 style="color:var(--text2)">Belum ada pesanan di sini</h3>
+      <p style="color:var(--text3);margin-top:8px">Yuk mulai sewa sesuatu!</p>
+      <button class="btn btn-primary" style="margin-top:20px" onclick="goPage('layanan')">Jelajahi Layanan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE: DASHBOARD PROVIDER
+     ============================================================ -->
+<div id="page-dashboard" class="page pt-nav">
+  <div class="page-hero" style="padding:36px 0 28px">
+    <div class="container" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px">
+      <div>
+        <div class="breadcrumb"><a onclick="goPage('home-logged')">Beranda</a> / Dashboard</div>
+        <h2 style="color:white;margin:0">Dashboard Provider</h2>
+        <p style="color:rgba(255,255,255,.65);margin-top:6px;font-size:14px">Pantau pendapatan dan kelola aset kamu, Jean!</p>
+      </div>
+      <button class="btn btn-primary btn-lg" onclick="openModal('modal-add-item')">+ Tambah Aset</button>
+    </div>
+  </div>
+  <div class="container" style="padding-top:28px;padding-bottom:80px">
+    <div class="stat-grid reveal">
+      <div class="stat-box feat">
+        <div class="sl">PENDAPATAN BULAN INI</div>
+        <div class="sv">Rp 1.250.000</div>
+        <div style="font-size:12px;color:var(--teal-l);margin-top:6px">↑ +18% dari bulan lalu</div>
+      </div>
+      <div class="stat-box">
+        <div class="sl">TOTAL TRANSAKSI</div>
+        <div class="sv">18</div>
+      </div>
+      <div class="stat-box">
+        <div class="sl">RATING RATA-RATA</div>
+        <div class="sv">4.9 ★</div>
+      </div>
+      <div class="stat-box">
+        <div class="sl">ITEM AKTIF</div>
+        <div class="sv">4</div>
+      </div>
+    </div>
+
+    <!-- Incoming Orders -->
+    <div class="dash-card reveal">
+      <div class="dash-sec">📥 Order Masuk <span class="badge bd" style="margin-left:8px">2 Baru</span></div>
+      <div class="table-wrap">
+        <table class="order-table">
+          <thead><tr><th>Penyewa</th><th>Barang</th><th>Tanggal</th><th>Total</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><div style="display:flex;align-items:center;gap:8px"><div class="av av-t" style="width:32px;height:32px;font-size:11px">RN</div><div><div style="font-weight:700;font-size:14px">Rio Nugroho</div><div style="font-size:11px;color:var(--text3)">⭐ 4.7</div></div></div></td>
+              <td><div style="font-weight:600;font-size:14px">Laptop ASUS ROG</div><div style="font-size:12px;color:var(--text3)">3 hari · 12–14 Apr</div></td>
+              <td style="font-size:13px;color:var(--text2)">12 Apr</td>
+              <td style="font-weight:700;color:var(--teal)">Rp 460.000</td>
+              <td><span class="badge bw">⌛ Pending</span></td>
+              <td><div style="display:flex;gap:6px"><button class="btn btn-success btn-sm" onclick="approveOrder(this)">✓ Terima</button><button class="btn btn-danger btn-sm" onclick="showToast('Order ditolak')">✕ Tolak</button></div></td>
+            </tr>
+            <tr>
+              <td><div style="display:flex;align-items:center;gap:8px"><div class="av av-pk" style="width:32px;height:32px;font-size:11px">FN</div><div><div style="font-weight:700;font-size:14px">Fitriani N.</div><div style="font-size:11px;color:var(--text3)">⭐ 4.9</div></div></div></td>
+              <td><div style="font-weight:600;font-size:14px">Proyektor Epson</div><div style="font-size:12px;color:var(--text3)">1 hari · 13 Apr</div></td>
+              <td style="font-size:13px;color:var(--text2)">13 Apr</td>
+              <td style="font-weight:700;color:var(--teal)">Rp 185.000</td>
+              <td><span class="badge bt">✓ Aktif</span></td>
+              <td><div style="display:flex;gap:6px"><button class="btn btn-outline btn-sm" onclick="showToast('💬 Chat dibuka')">Chat</button><button class="btn btn-primary btn-sm" onclick="showToast('✅ Order diselesaikan!')">Selesai</button></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- My Listings -->
+    <div class="dash-card reveal">
+      <div class="dash-sec">🏪 Listing Saya <span style="flex:1"></span><button class="btn btn-primary btn-sm" onclick="openModal('modal-add-item')">+ Tambah</button></div>
+      <div id="dashboard-listings">
+        <div class="item-row"><div class="item-img" style="background:#EDE9FE">💻</div><div style="flex:1"><div class="item-name">Laptop ASUS ROG i5 Gen 12</div><div class="item-price">Rp 85.000/hari</div><div class="item-meta">Gadget · ⭐ 4.9 · 38 kali disewa</div></div><div class="item-acts"><span class="badge bs">● Aktif</span><button class="btn btn-outline btn-sm" onclick="showToast('✏️ Form edit dibuka')">Edit</button></div></div>
+        <div class="item-row"><div class="item-img" style="background:#FCE7F3">📷</div><div style="flex:1"><div class="item-name">Kamera Sony A7 III + Lensa</div><div class="item-price">Rp 120.000/hari</div><div class="item-meta">Event · ⭐ 5.0 · 21 kali disewa</div></div><div class="item-acts"><span class="badge bs">● Aktif</span><button class="btn btn-outline btn-sm" onclick="showToast('✏️ Form edit dibuka')">Edit</button></div></div>
+        <div class="item-row"><div class="item-img" style="background:#E0F2FE">📽️</div><div style="flex:1"><div class="item-name">Proyektor Epson Full HD</div><div class="item-price">Rp 90.000/hari</div><div class="item-meta">Event · ⭐ 4.8 · 15 kali disewa</div></div><div class="item-acts"><span class="badge bw">● Disewa</span><button class="btn btn-outline btn-sm" onclick="showToast('✏️ Form edit dibuka')">Edit</button></div></div>
+        <div class="item-row"><div class="item-img" style="background:#DBEAFE">🏍️</div><div style="flex:1"><div class="item-name">Motor Honda Scoopy 2023</div><div class="item-price">Rp 60.000/hari</div><div class="item-meta">Transport · ⭐ 4.7 · 9 kali disewa</div></div><div class="item-acts"><span class="badge bs">● Aktif</span><button class="btn btn-outline btn-sm" onclick="showToast('✏️ Form edit dibuka')">Edit</button></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE: PROFILE
+     ============================================================ -->
+<div id="page-profile" class="page pt-nav">
+  <div class="prof-banner"></div>
+  <div class="container">
+    <div class="prof-card">
+      <div class="prof-av">JN</div>
+      <div style="flex:1;padding-top:52px">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px">
+          <div class="prof-name">Jean Naomi</div>
+          <span class="badge bs">✓ KTP Terverifikasi</span>
+        </div>
+        <div class="prof-sub">jean.naomi@gmail.com · Bergabung Maret 2025</div>
+        <div class="prof-stats">
+          <div><div class="psi-v">12</div><div class="psi-l">Transaksi</div></div>
+          <div><div class="psi-v">4</div><div class="psi-l">Listing Aktif</div></div>
+          <div><div class="psi-v">4.9★</div><div class="psi-l">Rating</div></div>
+          <div><div class="psi-v">Rp 2.4jt</div><div class="psi-l">Pendapatan</div></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:52px">
+        <button class="btn btn-outline btn-sm" onclick="showToast('✏️ Edit profil')">Edit Profil</button>
+        <button class="btn btn-primary btn-sm" onclick="goPage('dashboard')">📊 Dashboard</button>
+      </div>
+    </div>
+
+    <div class="prof-layout">
+      <aside>
+        <div class="dsb-card">
+          <button class="dsb-mi active">👤 Info Pribadi</button>
+          <button class="dsb-mi" onclick="goPage('history')">📦 Pesanan Saya</button>
+          <button class="dsb-mi" onclick="showToast('💳 Metode Pembayaran')">💳 Pembayaran</button>
+          <button class="dsb-mi" onclick="showToast('🔔 Notifikasi')">🔔 Notifikasi</button>
+          <button class="dsb-mi" onclick="showToast('🔒 Keamanan')">🔒 Keamanan</button>
+          <div class="dsb-div"></div>
+          <button class="dsb-mi" style="color:var(--danger)" onclick="doLogout()">🚪 Keluar</button>
+        </div>
+      </aside>
+      <div>
+        <div class="dash-card" style="padding:28px;margin-bottom:18px">
+          <h3 style="margin-bottom:22px">Informasi Pribadi</h3>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div class="form-group"><label class="form-label">Nama Depan</label><input class="form-input" value="Jean" type="text"></div>
+            <div class="form-group"><label class="form-label">Nama Belakang</label><input class="form-input" value="Naomi" type="text"></div>
+            <div class="form-group"><label class="form-label">Email</label><input class="form-input" value="jean.naomi@gmail.com" type="email"></div>
+            <div class="form-group"><label class="form-label">No. HP</label><input class="form-input" value="+62 812-3456-7890" type="tel"></div>
+            <div class="form-group" style="grid-column:1/-1"><label class="form-label">Perguruan Tinggi</label><input class="form-input" value="Universitas Sam Ratulangi (Unsrat)" type="text"></div>
+            <div class="form-group" style="grid-column:1/-1"><label class="form-label">Alamat</label><textarea class="form-input" rows="2">Jl. Perintis Kemerdekaan, Tamalanrea, Makassar</textarea></div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:20px">
+            <button class="btn btn-primary" onclick="showToast('✓ Profil berhasil disimpan!')">Simpan Perubahan</button>
+            <button class="btn btn-outline">Batal</button>
+          </div>
+        </div>
+        <div class="dash-card" style="padding:28px">
+          <h3 style="margin-bottom:18px">Mode Akun</h3>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+            <div style="padding:20px;border-radius:var(--r-lg);border:2px solid var(--teal);background:var(--teal-xl);cursor:pointer">
+              <div style="font-size:30px;margin-bottom:8px">🛒</div>
+              <div style="font-weight:800;font-size:15px">Mode Penyewa</div>
+              <div style="font-size:13px;color:var(--text2);margin-top:4px">Cari dan sewa barang atau jasa</div>
+              <div style="margin-top:10px"><span class="badge bt">● Aktif</span></div>
+            </div>
+            <div style="padding:20px;border-radius:var(--r-lg);border:1.5px solid var(--border);cursor:pointer" onclick="showToast('🏪 Beralih ke Mode Provider');goPage('dashboard')">
+              <div style="font-size:30px;margin-bottom:8px">🏪</div>
+              <div style="font-weight:800;font-size:15px">Mode Provider</div>
+              <div style="font-size:13px;color:var(--text2);margin-top:4px">Kelola dan sewakan aset kamu</div>
+              <div style="margin-top:10px"><button class="btn btn-outline btn-sm">Switch →</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+/* ============================================
+   STATE
+   ============================================ */
+const state = {
+  isLoggedIn: false,
+  currentItem: {
+    name: 'Laptop ASUS ROG i5 Gen 12',
+    price: 85000,
+    img: '💻',
+    bg: '#EDE9FE',
+    cat: 'Gadget',
+    reviews: '42',
+    rating: '4.9',
+    loc: 'Unsrat'
+  },
+  bookingDuration: 1,
+  orders: []
+};
+
+/* ============================================
+   NAVIGATION
+   ============================================ */
+function goPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById('page-' + id);
+  if (target) target.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'instant' });
+
+  const isAuth = id === 'login' || id === 'register';
+  document.getElementById('navbar').style.display = isAuth ? 'none' : '';
+
+  // Update active nav item
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const pageMap = { 'home': 0, 'home-logged': 0, 'layanan': 1, 'history': 2, 'dashboard': 3 };
+  if (pageMap[id] !== undefined) {
+    const navItems = document.querySelectorAll('.nav-item');
+    if (navItems[pageMap[id]]) navItems[pageMap[id]].classList.add('active');
+  }
+
+  setTimeout(initReveal, 60);
+}
+
+/* ============================================
+   MOBILE MENU
+   ============================================ */
+function toggleMob() {
+  document.getElementById('mobile-menu').classList.toggle('open');
+  document.getElementById('hbg').classList.toggle('open');
+  document.body.style.overflow = document.getElementById('mobile-menu').classList.contains('open') ? 'hidden' : '';
+}
+function closeMob() {
+  document.getElementById('mobile-menu').classList.remove('open');
+  document.getElementById('hbg').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+/* ============================================
+   TOAST
+   ============================================ */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+/* ============================================
+   MODALS
+   ============================================ */
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  document.body.style.overflow = '';
+}
+// Close on backdrop click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) closeModal(overlay.id);
+  });
+});
+
+/* ============================================
+   AUTH
+   ============================================ */
+function doLogin() {
+  state.isLoggedIn = true;
+  document.getElementById('nav-guest').classList.add('hidden');
+  document.getElementById('nav-user').classList.remove('hidden');
+  document.getElementById('mob-guest-actions').classList.add('hidden');
+  document.getElementById('mob-user-actions').classList.remove('hidden');
+  showToast('✓ Login berhasil! Selamat datang, Jean!');
+  setTimeout(() => goPage('home-logged'), 700);
+}
+function doRegister() {
+  state.isLoggedIn = true;
+  document.getElementById('nav-guest').classList.add('hidden');
+  document.getElementById('nav-user').classList.remove('hidden');
+  document.getElementById('mob-guest-actions').classList.add('hidden');
+  document.getElementById('mob-user-actions').classList.remove('hidden');
+  showToast('🎉 Akun berhasil dibuat! Silakan verifikasi KTP.');
+  setTimeout(() => goPage('home-logged'), 700);
+}
+function doLogout() {
+  state.isLoggedIn = false;
+  document.getElementById('nav-guest').classList.remove('hidden');
+  document.getElementById('nav-user').classList.add('hidden');
+  document.getElementById('mob-guest-actions').classList.remove('hidden');
+  document.getElementById('mob-user-actions').classList.add('hidden');
+  showToast('👋 Berhasil keluar. Sampai jumpa!');
+  setTimeout(() => goPage('home'), 700);
+}
+
+/* ============================================
+   PRODUCT DETAIL
+   ============================================ */
+function openDetail(name, price, img, cat, bg, reviews, rating, loc) {
+  // Update state
+  const priceNum = parseInt(price.replace('.',''));
+  state.currentItem = { name, price: priceNum, img, cat, bg, reviews, rating, loc };
+
+  // Update detail page
+  document.getElementById('det-title').textContent = name;
+  document.getElementById('det-breadcrumb').textContent = name;
+  document.getElementById('det-img-display').textContent = img;
+  document.getElementById('det-thumb').textContent = img;
+  document.getElementById('det-cat-badge').textContent = cat;
+  document.getElementById('det-rating').textContent = `⭐ ${rating} (${reviews} ulasan)`;
+  document.getElementById('det-loc').textContent = `📍 ${loc}`;
+  document.getElementById('det-price').textContent = 'Rp ' + priceNum.toLocaleString('id-ID');
+  document.getElementById('ds-harga').textContent = 'Rp ' + priceNum.toLocaleString('id-ID');
+
+  // Calculate total
+  const total = priceNum + 5000 + 200000;
+  document.getElementById('ds-total').textContent = 'Rp ' + total.toLocaleString('id-ID');
+
+  // Update booking page header
+  document.getElementById('bk-title').textContent = name;
+  document.getElementById('bk-breadcrumb').textContent = name;
+  document.getElementById('bk-img').textContent = img;
+  document.getElementById('bk-img').style.background = bg;
+  document.getElementById('bk-price-display').textContent = 'Rp ' + Math.round(priceNum/1000) + 'rb/hari';
+  document.getElementById('bk-sum-img').textContent = img;
+  document.getElementById('bk-sum-name').textContent = name;
+
+  // Update booking summary
+  updateBookingSummary(priceNum, 1);
+
+  goPage('detail');
+}
+
+/* ============================================
+   BOOKING
+   ============================================ */
+function setDur(el, d) {
+  el.parentElement.querySelectorAll('.dur-opt').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+  state.bookingDuration = d;
+  updateBookingSummary(state.currentItem.price, d);
+}
+
+function updateBookingSummary(pricePerDay, days) {
+  const sub = pricePerDay * days;
+  const total = sub + 5000 + 200000;
+  document.getElementById('sum-harga').textContent = 'Rp ' + pricePerDay.toLocaleString('id-ID');
+  document.getElementById('sum-dur').textContent = days + ' hari';
+  document.getElementById('sum-sub').textContent = 'Rp ' + sub.toLocaleString('id-ID');
+  document.getElementById('sum-total').textContent = 'Rp ' + total.toLocaleString('id-ID');
+
+  // Update confirm modal content
+  document.getElementById('confirm-item-name').textContent = state.currentItem.name;
+  document.getElementById('confirm-dur').textContent = days + ' hari';
+  document.getElementById('confirm-total').textContent = 'Rp ' + total.toLocaleString('id-ID');
+}
+
+function openBookingModal() {
+  const days = state.bookingDuration;
+  const total = state.currentItem.price * days + 5000 + 200000;
+  document.getElementById('confirm-item-name').textContent = state.currentItem.name;
+  document.getElementById('confirm-dur').textContent = days + ' hari';
+  document.getElementById('confirm-total').textContent = 'Rp ' + total.toLocaleString('id-ID');
+  openModal('modal-booking');
+}
+
+function confirmBooking() {
+  closeModal('modal-booking');
+  const orderId = '#RJ-' + (Math.floor(Math.random() * 9000) + 1000);
+  document.getElementById('modal-order-id').textContent = orderId;
+
+  // Add to history
+  addToHistory(orderId);
+
+  // Show active order banner on home
+  document.getElementById('active-order-banner').classList.remove('hidden');
+  document.getElementById('active-order-text').textContent = state.currentItem.name + ' · Menunggu approval';
+
+  openModal('modal-success');
+}
+
+/* ============================================
+   HISTORY
+   ============================================ */
+function addToHistory(orderId) {
+  const item = state.currentItem;
+  const days = state.bookingDuration;
+  const total = item.price * days + 5000 + 200000;
+
+  const newCard = document.createElement('div');
+  newCard.className = 'history-card';
+  newCard.setAttribute('data-status', 'menunggu');
+  newCard.innerHTML = `
+    <div class="history-icon" style="background:${item.bg}">${item.img}</div>
+    <div class="history-info">
+      <div class="history-name">${item.name}</div>
+      <div class="history-sub">${orderId} · ${days} hari</div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="badge bw">⌛ Menunggu Approval</span>
+        <span style="font-size:13px;font-weight:700;color:var(--teal)">Rp ${total.toLocaleString('id-ID')}</span>
+      </div>
+    </div>
+    <div class="history-actions">
+      <button class="btn btn-outline btn-sm" onclick="showToast('💬 Membuka chat...')">Chat</button>
+      <button class="btn btn-danger btn-sm" onclick="cancelOrder(this)">Batalkan</button>
+    </div>
+  `;
+
+  const histList = document.getElementById('history-list');
+  histList.insertBefore(newCard, histList.firstChild);
+  state.orders.push({ id: orderId, status: 'menunggu', item });
+}
+
+function completeOrder(btn) {
+  const card = btn.closest('.history-card');
+  card.setAttribute('data-status', 'selesai');
+  const badgeEl = card.querySelector('.badge');
+  badgeEl.className = 'badge bn';
+  badgeEl.textContent = '☑️ Selesai';
+  btn.parentElement.innerHTML = `
+    <button class="btn btn-outline btn-sm" onclick="showToast('⭐ Form ulasan dibuka')">Beri Ulasan</button>
+    <button class="btn btn-primary btn-sm" onclick="goPage('layanan')">Sewa Lagi</button>
+  `;
+  showToast('✅ Pesanan ditandai selesai!');
+}
+
+function cancelOrder(btn) {
+  const card = btn.closest('.history-card');
+  card.style.opacity = '0.5';
+  btn.disabled = true;
+  btn.textContent = 'Dibatalkan';
+  showToast('Order dibatalkan.');
+}
+
+function setHistoryTab(el, status) {
+  document.querySelectorAll('.htab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const cards = document.querySelectorAll('#history-list .history-card');
+  let shown = 0;
+  cards.forEach(card => {
+    const s = card.getAttribute('data-status');
+    const visible = status === 'semua' || s === status;
+    card.style.display = visible ? '' : 'none';
+    if (visible) shown++;
+  });
+  document.getElementById('history-empty').classList.toggle('hidden', shown > 0);
+}
+
+/* ============================================
+   DASHBOARD — PROVIDER ACTIONS
+   ============================================ */
+function approveOrder(btn) {
+  const row = btn.closest('tr');
+  const statusCell = row.querySelector('.badge');
+  statusCell.className = 'badge bt';
+  statusCell.textContent = '✓ Aktif';
+  btn.parentElement.innerHTML = `
+    <button class="btn btn-outline btn-sm" onclick="showToast('💬 Chat dibuka')">Chat</button>
+    <button class="btn btn-primary btn-sm" onclick="showToast('✅ Order diselesaikan!')">Selesai</button>
+  `;
+  showToast('✅ Order diterima! Penyewa akan diberitahu.');
+}
+
+/* ============================================
+   ADD NEW ITEM (DASHBOARD)
+   ============================================ */
+function selectCat(el) {
+  el.closest('.cat-pills').querySelectorAll('.cat-pill-opt').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function submitNewItem() {
+  const name = document.getElementById('new-item-name').value;
+  const price = document.getElementById('new-item-price').value;
+  const loc = document.getElementById('new-item-loc').value;
+  const cat = document.querySelector('.cat-pill-opt.active')?.textContent || 'Gadget';
+
+  if (!name || !price) {
+    showToast('⚠️ Nama dan harga wajib diisi!');
+    return;
+  }
+
+  const emojis = { 'Gadget': '💻', 'Event': '📷', 'Akademik': '🎓', 'Apparel': '👘', 'Transport': '🏍️', 'Creative': '🎨' };
+  const bgs = { 'Gadget': '#EDE9FE', 'Event': '#FCE7F3', 'Akademik': '#D1FAE5', 'Apparel': '#FEE2E2', 'Transport': '#DBEAFE', 'Creative': '#FEF3C7' };
+  const catKey = cat.replace(/[^\w]/g,'').trim();
+  const emoji = emojis[catKey] || '📦';
+  const bg = bgs[catKey] || '#EEF3F8';
+
+  const newRow = document.createElement('div');
+  newRow.className = 'item-row';
+  newRow.innerHTML = `
+    <div class="item-img" style="background:${bg}">${emoji}</div>
+    <div style="flex:1">
+      <div class="item-name">${name}</div>
+      <div class="item-price">Rp ${parseInt(price).toLocaleString('id-ID')}/hari</div>
+      <div class="item-meta">${cat.trim()} · ⭐ – · 0 kali disewa${loc ? ' · 📍 ' + loc : ''}</div>
+    </div>
+    <div class="item-acts">
+      <span class="badge bs">● Aktif</span>
+      <button class="btn btn-outline btn-sm" onclick="showToast('✏️ Form edit dibuka')">Edit</button>
+    </div>
+  `;
+
+  document.getElementById('dashboard-listings').appendChild(newRow);
+  closeModal('modal-add-item');
+  showToast('🚀 Listing berhasil dipublikasikan!');
+
+  // Reset form
+  document.getElementById('new-item-name').value = '';
+  document.getElementById('new-item-price').value = '';
+  document.getElementById('new-item-loc').value = '';
+  document.getElementById('new-item-desc').value = '';
+}
+
+/* ============================================
+   UI HELPERS
+   ============================================ */
+function setPill(el) {
+  el.parentElement.querySelectorAll('.tag-pill').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+}
+function setDtab(el) {
+  el.closest('.det-tabs').querySelectorAll('.dtab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+function pickDate(el) {
+  el.closest('.cal-grid').querySelectorAll('.cal-d.sel').forEach(d => d.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function setCatChip(el) {
+  document.querySelectorAll('.home-cat-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+function handleSearch(e) {
+  if (e.key === 'Enter') goPage('layanan');
+}
+function togglePw(id, btn) {
+  const i = document.getElementById(id);
+  i.type = i.type === 'password' ? 'text' : 'password';
+  btn.textContent = i.type === 'password' ? '👁️' : '🙈';
+}
+function checkStr(inp) {
+  const v = inp.value; let sc = 0;
+  if (v.length >= 8) sc++;
+  if (/[A-Z]/.test(v)) sc++;
+  if (/[0-9]/.test(v)) sc++;
+  if (/[^A-Za-z0-9]/.test(v)) sc++;
+  const cs = ['','#EF4444','#F59E0B','#3B82F6','#22C55E'];
+  const ls = ['','Lemah','Cukup','Kuat','Sangat Kuat'];
+  for (let i = 1; i <= 4; i++) {
+    const s = document.getElementById('s'+i);
+    if (s) s.style.background = i <= sc ? cs[sc] : 'var(--border)';
+  }
+  const lb = document.getElementById('slbl');
+  if (lb) { lb.textContent = v ? ls[sc] : 'Masukkan password'; lb.style.color = v ? cs[sc] : 'var(--text3)'; }
+}
+
+/* ============================================
+   REVEAL ANIMATION
+   ============================================ */
+function initReveal() {
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal:not(.visible)').forEach(el => obs.observe(el));
+}
+
+/* ============================================
+   INIT
+   ============================================ */
+window.addEventListener('load', () => {
+  initReveal();
+  console.log('RentJo 2.0 Complete — Ready');
+});
+</script>
+</body>
+</html>
